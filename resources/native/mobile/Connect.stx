@@ -1,0 +1,149 @@
+<script client>
+import {
+  applyPairingUrl,
+  formatUptime,
+  mobileVpn,
+  readPairing,
+  readRegion,
+  readSettings,
+  regionById,
+  triggerHaptic,
+} from './vpn-client'
+
+const region = state(readRegion())
+const snapshot = state(mobileVpn.snapshot())
+const pairing = state(readPairing())
+const notice = state('')
+
+onMount(() => {
+  const stop = mobileVpn.subscribe(next => snapshot.set(next))
+  const refresh = () => {
+    region.set(readRegion())
+    pairing.set(readPairing())
+  }
+  refresh()
+  if (readSettings().autoConnect && snapshot().phase === 'idle' && regionById(region()).exitIp) {
+    mobileVpn.connect(region())
+  }
+  try {
+    const deepLinks = (globalThis as any).craft?.deepLinks
+    if (deepLinks?.onLink) {
+      deepLinks.onLink((url: string) => {
+        const res = applyPairingUrl(url)
+        if (res) {
+          notice.set(res.message)
+          refresh()
+        }
+      })
+    }
+  }
+  catch {}
+  return () => stop()
+})
+
+const selected = () => regionById(region())
+const activeRegion = () => regionById(snapshot().phase === 'connected' ? snapshot().region : region())
+const connected = () => snapshot().phase === 'connected'
+const busy = () => snapshot().phase === 'connecting' || snapshot().phase === 'disconnecting'
+const deployed = () => Boolean(selected().exitIp)
+
+const statusLabel = () => {
+  if (snapshot().error) return 'Connection error'
+  if (snapshot().phase === 'connecting') return 'Connecting…'
+  if (snapshot().phase === 'disconnecting') return 'Disconnecting…'
+  return connected() ? 'Protected' : 'Not connected'
+}
+
+const toggleVpn = () => {
+  if (busy() || !deployed()) return
+  triggerHaptic('medium')
+  if (connected()) mobileVpn.disconnect()
+  else mobileVpn.connect(region())
+}
+
+const openLocations = () => {
+  triggerHaptic('selection')
+  try {
+    ;(globalThis as any).craft?.navigation?.switchTab?.('/locations')
+  }
+  catch {}
+}
+</script>
+
+<view class="flex-1 bg-gray-100 dark:bg-black">
+  <scroll-view class="flex-1 px-4">
+    @if(notice())
+      <view class="mt-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950">
+        <text class="text-xs text-emerald-800 dark:text-emerald-200" :text="notice()"></text>
+      </view>
+    @endif
+
+    <view class="items-center pt-8">
+      <text
+        class="text-3xl font-bold text-gray-900 dark:text-gray-50"
+        :class="connected() ? 'text-3xl font-bold text-emerald-600 dark:text-emerald-400' : 'text-3xl font-bold text-gray-900 dark:text-gray-50'"
+        :text="statusLabel()"
+      ></text>
+      @if(connected())
+        <text class="pt-1 text-base text-gray-500 dark:text-gray-400" :text="formatUptime(snapshot().uptimeSeconds)"></text>
+      @endif
+    </view>
+
+    @if(connected())
+      <view class="items-center gap-1 pt-3">
+        <text class="text-xs uppercase tracking-wide text-gray-400">Encrypted exit</text>
+        <text class="text-sm font-semibold text-gray-900 dark:text-gray-100" :text="`${activeRegion().city} (${activeRegion().code})`"></text>
+        <text class="text-xs text-gray-500 dark:text-gray-400" :text="activeRegion().exitIp"></text>
+      </view>
+    @endif
+
+    <view class="items-center justify-center gap-5 py-10">
+      <a
+        class="h-44 w-44 items-center justify-center rounded-full bg-emerald-600"
+        :class="!deployed() ? 'h-44 w-44 items-center justify-center rounded-full bg-gray-300 dark:bg-gray-700' : busy() ? 'h-44 w-44 items-center justify-center rounded-full bg-gray-400' : connected() ? 'h-44 w-44 items-center justify-center rounded-full bg-red-600' : 'h-44 w-44 items-center justify-center rounded-full bg-emerald-600'"
+        @click="toggleVpn"
+      >
+        @if(connected())
+          <icon class="i-lucide-square text-6xl text-white" symbol="stop.fill"></icon>
+        @endif
+        @if(!connected())
+          <icon class="i-lucide-play text-6xl text-white" symbol="play.fill"></icon>
+        @endif
+      </a>
+
+      <text
+        class="text-center text-sm text-gray-500 dark:text-gray-400"
+        :text="!deployed() ? `No exit server in ${selected().city} yet` : connected() ? 'Tap to disconnect' : `Tap to connect to ${selected().city}`"
+      ></text>
+    </view>
+
+    @if(snapshot().error)
+      <view class="mb-4 rounded-2xl border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950">
+        <text class="text-xs text-red-800 dark:text-red-300" :text="snapshot().error"></text>
+      </view>
+    @endif
+
+    <text class="px-1 pb-2 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Exit Location</text>
+    <view class="overflow-hidden rounded-2xl bg-white dark:bg-gray-900">
+      <a class="flex-row items-center gap-3 px-4 py-3.5" @click="openLocations">
+        <view class="h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-950">
+          <text class="text-xs font-bold text-emerald-700 dark:text-emerald-300" :text="selected().code"></text>
+        </view>
+        <view class="flex-1">
+          <text class="text-base font-medium text-gray-900 dark:text-gray-100" :text="selected().country"></text>
+          <text class="pt-0.5 text-xs text-gray-500 dark:text-gray-400" :text="selected().city"></text>
+        </view>
+        <icon class="i-lucide-chevron-right text-base text-gray-400"></icon>
+      </a>
+    </view>
+
+    <text class="px-1 pb-2 pt-5 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Private Network</text>
+    <view class="mb-8 overflow-hidden rounded-2xl bg-white px-4 py-3.5 dark:bg-gray-900">
+      <text class="text-sm font-medium text-gray-900 dark:text-gray-100" :text="pairing() ? 'Paired to coordinator' : 'Pair with your Mac'"></text>
+      <text
+        class="pt-1 text-xs text-gray-500 dark:text-gray-400"
+        :text="pairing() ? `Coordinator: ${pairing().coordinator}` : 'Open VPN on macOS and scan the QR code under Phone Pairing to join your private mesh.'"
+      ></text>
+    </view>
+  </scroll-view>
+</view>

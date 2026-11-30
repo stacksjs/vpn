@@ -1,0 +1,98 @@
+<script server>
+import { DNS_PRESETS } from './vpn-client'
+</script>
+
+<script client>
+import { forgetPairing, readPairing, readSettings, triggerHaptic, writeSettings } from './vpn-client'
+
+const settings = state(readSettings())
+const pairing = state(readPairing())
+
+const chooseDns = (id: string) => {
+  triggerHaptic('selection')
+  settings.set(writeSettings({ dns: id as 'cloudflare' | 'quad9' | 'system' }))
+}
+
+const toggleLan = () => {
+  triggerHaptic('selection')
+  settings.set(writeSettings({ allowLan: !settings().allowLan }))
+}
+
+const toggleAutoConnect = () => {
+  triggerHaptic('selection')
+  settings.set(writeSettings({ autoConnect: !settings().autoConnect }))
+}
+
+const unpair = () => {
+  triggerHaptic('medium')
+  forgetPairing()
+  pairing.set(null)
+}
+</script>
+
+<view class="flex-1 bg-gray-100 dark:bg-black">
+  <scroll-view class="flex-1 px-4">
+    <text class="px-1 pb-2 pt-4 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">DNS Resolver</text>
+    <view class="overflow-hidden rounded-2xl bg-white dark:bg-gray-900">
+      @foreach(DNS_PRESETS as resolver)
+        <a class="flex-row items-center justify-between border-t border-gray-200 px-4 py-3 dark:border-gray-800" @click="chooseDns('{{ resolver.id }}')">
+          <view class="flex-1">
+            <text class="text-base text-gray-900 dark:text-gray-100">{{ resolver.label }}</text>
+            <text class="pt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ resolver.servers }}</text>
+          </view>
+          <text class="w-4 text-center text-base text-emerald-600 dark:text-emerald-400" :text="settings().dns === '{{ resolver.id }}' ? '✓' : ''"></text>
+        </a>
+      @endforeach
+    </view>
+
+    <text class="px-1 pb-2 pt-5 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Connection</text>
+    <view class="overflow-hidden rounded-2xl bg-white dark:bg-gray-900">
+      <a class="flex-row items-center justify-between px-4 py-3" @click="toggleLan">
+        <view class="flex-1">
+          <text class="text-base text-gray-900 dark:text-gray-100">Allow local network</text>
+          <text class="pt-0.5 text-xs text-gray-500 dark:text-gray-400">Keep access to printers, AirPlay, and local devices.</text>
+        </view>
+        <text class="text-sm font-semibold text-emerald-600 dark:text-emerald-400" :text="settings().allowLan ? 'On' : 'Off'"></text>
+      </a>
+      <a class="flex-row items-center justify-between border-t border-gray-200 px-4 py-3 dark:border-gray-800" @click="toggleAutoConnect">
+        <view class="flex-1">
+          <text class="text-base text-gray-900 dark:text-gray-100">Connect on launch</text>
+          <text class="pt-0.5 text-xs text-gray-500 dark:text-gray-400">Start encrypted routing automatically when VPN opens.</text>
+        </view>
+        <text class="text-sm font-semibold text-emerald-600 dark:text-emerald-400" :text="settings().autoConnect ? 'On' : 'Off'"></text>
+      </a>
+    </view>
+
+    <text class="px-1 pb-2 pt-5 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Pairing</text>
+    <view class="overflow-hidden rounded-2xl bg-white dark:bg-gray-900">
+      @if(pairing())
+        <view class="flex-row items-center justify-between px-4 py-3">
+          <view class="flex-1">
+            <text class="text-base text-gray-900 dark:text-gray-100">Paired Coordinator</text>
+            <text class="pt-0.5 text-xs text-gray-500 dark:text-gray-400" :text="pairing().coordinator"></text>
+          </view>
+          <a class="rounded-lg bg-red-600 px-3 py-1.5" @click="unpair">
+            <text class="text-xs font-semibold text-white">Forget</text>
+          </a>
+        </view>
+      @endif
+      @if(!pairing())
+        <view class="px-4 py-3.5">
+          <text class="text-sm text-gray-500 dark:text-gray-400">Not paired yet. Scan the QR code in VPN on macOS to link this phone.</text>
+        </view>
+      @endif
+    </view>
+
+    <text class="px-1 pb-2 pt-5 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">About</text>
+    <view class="mb-8 overflow-hidden rounded-2xl bg-white dark:bg-gray-900">
+      <view class="flex-row items-center justify-between px-4 py-3">
+        <text class="text-sm text-gray-900 dark:text-gray-100">VPN</text>
+        <text class="text-sm text-gray-500 dark:text-gray-400">v0.1.0</text>
+      </view>
+      <view class="flex-row items-center justify-between border-t border-gray-200 px-4 py-3 dark:border-gray-800">
+        <text class="text-sm text-gray-900 dark:text-gray-100">Runtime</text>
+        <text class="text-sm text-gray-500 dark:text-gray-400">Stacks · STX · Craft Native</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>

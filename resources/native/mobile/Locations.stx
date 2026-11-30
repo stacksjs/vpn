@@ -1,0 +1,59 @@
+<script server>
+import { REGIONS } from './vpn-client'
+</script>
+
+<script client>
+import { mobileVpn, readRegion, REGIONS, triggerHaptic, writeRegion } from './vpn-client'
+
+const chosen = state(readRegion())
+const snapshot = state(mobileVpn.snapshot())
+
+onMount(() => {
+  chosen.set(readRegion())
+  return mobileVpn.subscribe(next => snapshot.set(next))
+})
+
+const locked = () => snapshot().phase !== 'idle'
+
+const choose = (id: string) => {
+  if (locked()) return
+  const target = REGIONS.find(r => r.id === id)
+  if (!target?.exitIp) return
+  triggerHaptic('selection')
+  writeRegion(id)
+  chosen.set(id)
+}
+</script>
+
+<view class="flex-1 bg-gray-100 dark:bg-black">
+  <scroll-view class="flex-1 px-4">
+    @if(locked())
+      <view class="mt-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+        <text class="text-xs text-amber-800 dark:text-amber-200">Disconnect before switching exit location.</text>
+      </view>
+    @endif
+
+    <text class="px-1 pb-2 pt-4 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Available Exit Nodes</text>
+    <view class="mb-8 overflow-hidden rounded-2xl bg-white dark:bg-gray-900">
+      @foreach(REGIONS as item)
+        <a
+          class="flex-row items-center gap-3 border-t border-gray-200 px-4 py-3 dark:border-gray-800"
+          :class="locked() ? 'flex-row items-center gap-3 border-t border-gray-200 px-4 py-3 opacity-50 dark:border-gray-800' : 'flex-row items-center gap-3 border-t border-gray-200 px-4 py-3 dark:border-gray-800'"
+          @click="choose('{{ item.id }}')"
+        >
+          <view class="h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-950">
+            <text class="text-xs font-bold text-emerald-700 dark:text-emerald-300">{{ item.code }}</text>
+          </view>
+          <view class="flex-1">
+            <text class="text-base font-medium text-gray-900 dark:text-gray-100">{{ item.country }}</text>
+            <text class="pt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ item.city }}</text>
+          </view>
+          @if(!item.exitIp)
+            <text class="rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400">Deploy</text>
+          @endif
+          <text class="w-4 text-center text-base text-emerald-600 dark:text-emerald-400" :text="chosen() === '{{ item.id }}' ? '✓' : ''"></text>
+        </a>
+      @endforeach
+    </view>
+  </scroll-view>
+</view>

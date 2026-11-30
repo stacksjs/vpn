@@ -9,11 +9,10 @@ async function refresh() {
     const res = await fetch('/api/desktop/status')
     const data = await res.json()
     connected.set(Boolean(data.connected))
-    if (data.defaultRegion)
-      region.set(data.defaultRegion)
+    if (data.defaultRegion) region.set(data.defaultRegion)
     statusLine.set(
       data.connected
-        ? `Encrypted via ${data.defaultRegion || 'default exit'}`
+        ? `Encrypted via ${data.defaultRegion === 'eu-central' ? 'Falkenstein, DE' : 'Hillsboro, US'}`
         : 'Traffic is not routed through VPN',
     )
   }
@@ -23,8 +22,7 @@ async function refresh() {
 }
 
 async function toggleVpn() {
-  if (busy())
-    return
+  if (busy()) return
   busy.set(true)
   try {
     await fetch(connected() ? '/api/disconnect' : '/api/connect', {
@@ -39,12 +37,17 @@ async function toggleVpn() {
   }
 }
 
+function chooseRegion(id: string) {
+  if (connected() || busy()) return
+  region.set(id)
+}
+
 onMount(() => {
   refresh()
 })
 </script>
 
-<View class="flex-1 flex-col gap-4 items-center justify-center p-8" testID="main">
+<View class="flex-1 flex-col gap-5 items-center justify-center p-8" testID="main">
   <Text class="text-[12px] font-medium" style="color: secondaryLabel" :text="'PRIVATE VPN'" />
   <Text class="font-semibold text-[32px]" :text="connected() ? 'Protected' : 'Disconnected'" testID="vpn-state" />
   <Text class="text-[13px]" style="color: secondaryLabel" :text="statusLine()" testID="main-status" />
@@ -53,4 +56,16 @@ onMount(() => {
     @click="toggleVpn()"
     testID="vpn-toggle"
   />
+  <View class="flex-row gap-3 pt-2">
+    <Button
+      :title="region() === 'us-west' ? '✓ Hillsboro, US' : 'Hillsboro, US'"
+      @click="chooseRegion('us-west')"
+      testID="region-us"
+    />
+    <Button
+      :title="region() === 'eu-central' ? '✓ Falkenstein, DE' : 'Falkenstein, DE'"
+      @click="chooseRegion('eu-central')"
+      testID="region-eu"
+    />
+  </View>
 </View>
