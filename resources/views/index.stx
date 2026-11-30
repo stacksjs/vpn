@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VPN · Self-hosted private VPN for macOS</title>
+  <title>VPN · Self-hosted private VPN for macOS, iOS &amp; Android</title>
   @appearanceBootstrap({
     storageKey: 'vpn-app-appearance',
     colorMode: { key: 'colorMode', attribute: 'color-mode', default: 'system' },
@@ -11,21 +11,21 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f5f5f7;
+      --bg: #f5f7f6;
       --surface: #ffffff;
-      --ink: #1d1d1f;
-      --muted: #55555b;
-      --line: rgba(60, 60, 67, 0.14);
-      --accent: #109a4b;
+      --ink: #141c17;
+      --muted: #526058;
+      --line: rgba(20, 28, 23, 0.12);
+      --accent: #059669;
     }
     :root.dark {
       color-scheme: dark;
-      --bg: #111113;
-      --surface: #1d1d1f;
-      --ink: #f5f5f7;
-      --muted: #b0b0b8;
+      --bg: #0b100d;
+      --surface: #141c17;
+      --ink: #f3f7f4;
+      --muted: #9eb0a5;
       --line: rgba(255, 255, 255, 0.12);
-      --accent: #5ee38b;
+      --accent: #34d399;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -35,18 +35,18 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 72px; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 28px 24px 72px; }
     .nav {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding-bottom: 24px; border-bottom: 1px solid var(--line);
+      padding-bottom: 22px; border-bottom: 1px solid var(--line);
     }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; text-decoration: none; color: inherit; }
     .brand-tile {
       width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
-      background: linear-gradient(155deg, #5ee38b, #109a4b); color: #fff;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 12px rgba(16,154,75,0.3);
+      background: linear-gradient(155deg, #34d399, #059669); color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 12px rgba(5,150,105,0.32);
     }
-    .cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .cta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 18px;
       border-radius: 999px; font-size: 13.5px; font-weight: 600; text-decoration: none;
@@ -54,24 +54,33 @@
       transition: transform 0.14s ease, opacity 0.14s ease;
     }
     .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: #109a4b; color: #fff; border-color: transparent; }
+    .btn-primary { background: #059669; color: #fff; border-color: transparent; }
     .hero {
-      margin-top: 32px; padding: 48px 40px; border-radius: 24px; color: #fff;
-      background: radial-gradient(circle at 20% 20%, #1c8f4b 0%, #0b4a26 55%, #042211 100%);
-      box-shadow: 0 24px 60px rgba(4, 34, 17, 0.25);
+      margin-top: 28px; padding: 48px 42px; border-radius: 24px; color: #fff;
+      background: radial-gradient(circle at 20% 20%, #10b981 0%, #065f46 52%, #032219 100%);
+      box-shadow: 0 24px 60px rgba(3, 34, 25, 0.28);
     }
-    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
-    .hero h1 { margin-top: 10px; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -0.025em; max-width: 18ch; }
-    .hero p { margin-top: 14px; font-size: 16px; max-width: 54ch; color: rgba(255,255,255,0.86); }
+    .platforms { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hero h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -0.025em; max-width: 18ch; }
+    .hero p { margin-top: 14px; font-size: 16px; max-width: 56ch; color: rgba(255,255,255,0.88); }
     .hero .cta-row { margin-top: 24px; }
-    .btn-light { background: #fff; color: #07381b; border-color: transparent; }
+    .btn-light { background: #fff; color: #064e3b; border-color: transparent; }
     .btn-glass { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.22); }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
-    .card {
-      padding: 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
-    }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { padding: 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
     .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
     .card p { font-size: 13.5px; color: var(--muted); }
+    .cli-bar {
+      margin-top: 20px; padding: 16px 20px; border-radius: 16px; background: var(--surface);
+      border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .cli-bar code {
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--accent);
+    }
     @media (max-width: 760px) {
       .hero { padding: 32px 24px; }
       .grid { grid-template-columns: 1fr; }
@@ -87,35 +96,50 @@
       </a>
       <div class="cta-row">
         <a class="btn" href="/app?tab=locations">Exit Locations</a>
+        <a class="btn" href="/app?compact=1">Menu Bar View</a>
         <a class="btn btn-primary" href="/app">Open VPN</a>
       </div>
     </header>
 
     <section class="hero">
-      <div class="eyebrow">Built with Stacks, STX, Craft &amp; ts-vpn</div>
+      <div class="platforms">
+        <span class="pill">macOS Native</span>
+        <span class="pill">iOS &amp; Android</span>
+        <span class="pill">Apple System Settings</span>
+        <span class="pill">Self-Updating</span>
+      </div>
       <h1>Your private VPN, running on your own servers.</h1>
       <p>
-        Encrypt all traffic on macOS with one click, enforce a pf-based kill switch if the connection drops, and pair phones or tablets with a local QR code. Zero subscriptions and zero third-party logs.
+        Encrypt all traffic on macOS with one click, enforce a pf-based kill switch if the connection drops, and pair your iPhone or Android device with a local QR code. Zero subscriptions and zero third-party logs.
       </p>
       <div class="cta-row">
         <a class="btn btn-light" href="/app">Launch App UI</a>
         <a class="btn btn-glass" href="/app?tab=pairing">Pair Phone via QR</a>
+        <a class="btn btn-glass" href="/settings">Open Settings</a>
       </div>
     </section>
 
     <section class="grid">
       <article class="card">
         <h2>One-Click Full Tunnel</h2>
-        <p>Routes all IPv4 traffic cleanly through your self-hosted exit nodes with DNS leak protection and automatic reconnection.</p>
+        <p>Routes all IPv4 traffic cleanly through your self-hosted exit nodes with DNS leak protection, auto-connect on launch, and instant region switching.</p>
       </article>
       <article class="card">
         <h2>Built-In Kill Switch</h2>
-        <p>Firewall rules managed by the local helper block unprotected outbound packets whenever the tunnel drops unexpectedly.</p>
+        <p>Local helper firewall rules block unprotected outbound packets whenever the tunnel drops unexpectedly, with optional local LAN access.</p>
       </article>
       <article class="card">
-        <h2>QR Pairing for Mobile</h2>
-        <p>Scan a single QR code to configure your iOS or Android device with the same private exit region in seconds.</p>
+        <h2>Native iOS &amp; Android</h2>
+        <p>Built from the same Stacks STX project via Craft with a native PacketTunnelProvider extension, QR pairing, and Siri Shortcuts.</p>
       </article>
+    </section>
+
+    <section class="cli-bar">
+      <div>
+        <strong>Deploy your own exit node in one command:</strong>
+        <span style="color: var(--muted); font-size: 13px; margin-left: 6px;">Automatically appears in your VPN app.</span>
+      </div>
+      <code>lt vpn:deploy --region us-west</code>
     </section>
   </div>
 </body>

@@ -1533,59 +1533,140 @@
       flex-direction: column;
       background: var(--app-bg);
       color: var(--ink);
+      overflow: hidden;
+    }
+    .compact-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: .5px solid var(--line);
+      background: var(--surface);
+    }
+    .compact-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .compact-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+    .compact-dot.is-live { background: #10b981; box-shadow: 0 0 0 3px rgb(16 185 129 / .22); }
+    .compact-dot.is-busy { background: #f59e0b; box-shadow: 0 0 0 3px rgb(245 158 11 / .22); }
+    .compact-timer,
+    .compact-status-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-inset);
+      color: var(--secondary);
+      font-size: 11px;
+      font-weight: 600;
     }
     .compact-hero {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      padding: 16px 18px 18px;
-      background: linear-gradient(155deg in oklab, #2a62d6, #12327f 60%, #071842);
+      gap: 8px;
+      padding: 20px 18px 18px;
+      background: linear-gradient(155deg in oklab, #1c4b5c, #0d2b38 62%, #071922);
       color: #fff;
     }
     .compact-hero[data-connected='true'] {
-      background: linear-gradient(155deg in oklab, #1f8a52, #0d4e2d 60%, #042415);
+      background: linear-gradient(155deg in oklab, #15803d, #0d4e2d 60%, #042415);
     }
-    .compact-top { display: flex; width: 100%; justify-content: space-between; font-size: 12px; font-weight: 600; opacity: .88; }
-    .compact-orb-btn {
-      display: flex;
-      width: 84px;
-      height: 84px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      border: 2px solid rgb(255 255 255 / .4);
+    .compact-power {
+      display: grid;
+      width: 76px;
+      height: 76px;
+      place-items: center;
+      border: 2px solid rgb(255 255 255 / .42);
       border-radius: 50%;
       background: rgb(255 255 255 / .16);
       color: #fff;
-      font: inherit;
-      font-size: 11px;
-      font-weight: 700;
       cursor: pointer;
       box-shadow: 0 0 0 6px rgb(255 255 255 / .1);
+      transition: transform 140ms ease, background 140ms ease;
     }
-    .compact-orb-btn > span:first-child { width: 22px; height: 22px; }
-    .compact-orb-btn.is-active { background: #fff; color: #0f7a3c; }
-    .compact-region-line { font-size: 12px; opacity: .84; }
-    .compact-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 14px 16px; }
-    .compact-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--secondary); font-weight: 600; }
-    .compact-desk-row {
+    .compact-power:hover:not(:disabled) { transform: scale(1.04); background: rgb(255 255 255 / .24); }
+    .compact-power:disabled { opacity: .6; cursor: wait; }
+    .compact-power > span { width: 26px; height: 26px; }
+    .compact-power.is-on { background: #fff; color: #0f7a3c; border-color: #fff; }
+    .compact-state { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+    .compact-sub { font-size: 12px; opacity: .84; }
+    .compact-rows {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      overflow-y: auto;
+    }
+    .compact-section-label {
+      padding: 0 4px 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+    .compact-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 11px;
+      gap: 9px;
+      width: 100%;
+      padding: 8px 10px;
       border: .5px solid var(--line);
       border-radius: 10px;
       background: var(--surface);
       color: var(--ink);
       font: inherit;
-      font-size: 12px;
+      font-size: 12.5px;
+      text-align: left;
       cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
     }
-    .compact-desk-row > strong { flex: 1; text-align: right; }
-    .compact-desk-row > span:first-child, .compact-desk-row > span:last-child { width: 14px; height: 14px; color: var(--secondary); }
-    .compact-foot { margin-top: auto; text-align: center; }
+    .compact-row:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .compact-row[data-selected='true'] {
+      border-color: color-mix(in srgb, #10b981 55%, transparent);
+      background: color-mix(in srgb, #10b981 10%, var(--surface));
+    }
+    .compact-row-code {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      flex: none;
+      border-radius: 6px;
+      background: var(--surface-inset);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .compact-row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    .compact-row-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, #10b981 18%, transparent);
+      color: #059669;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .compact-row-muted { font-size: 10.5px; color: var(--secondary); }
+    .compact-foot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-top: .5px solid var(--line);
+      background: var(--surface);
+    }
+    .compact-foot-sep { color: var(--secondary); opacity: .5; }
     .compact-link {
       border: 0;
       background: transparent;
@@ -1595,6 +1676,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .compact-link:hover { text-decoration: underline; }
 
     /* ---------- Toast ---------- */
     .toast-area {
@@ -1858,13 +1940,32 @@
       window.open(url.toString(), "vpn-settings", "width=715,height=640,resizable=yes")
     }
 
+    function openFullWindow() {
+      const url = new URL("/app", location.origin)
+      const craftOpen = globalThis.craft?.window?.open
+      if (typeof craftOpen === "function") {
+        craftOpen.call(globalThis.craft.window, {
+          name: "main",
+          title: "VPN",
+          url: url.toString(),
+          width: 1060,
+          height: 660,
+          minWidth: 740,
+          minHeight: 540,
+          titlebarHidden: true,
+        }).catch(() => { location.href = url.toString() })
+        return
+      }
+      location.href = url.toString()
+    }
+
     async function checkUpdateBadge() {
       try {
-        const autoEnabled = (() => { try { return localStorage.getItem("vpn:auto-update") !== "false" } catch { return true } })()
-        const lastCheck = (() => { try { return Number(localStorage.getItem("vpn:last-auto-check") || 0) } catch { return 0 } })()
+        const autoEnabled = (() => { try { return localStorage.getItem("vpn-app-auto-update") !== "false" } catch { return true } })()
+        const lastCheck = (() => { try { return Number(localStorage.getItem("vpn-app-last-auto-check") || 0) } catch { return 0 } })()
         const dayMs = 24 * 60 * 60 * 1000
         if (autoEnabled && Date.now() - lastCheck >= dayMs) {
-          try { localStorage.setItem("vpn:last-auto-check", String(Date.now())) } catch {}
+          try { localStorage.setItem("vpn-app-last-auto-check", String(Date.now())) } catch {}
           const checked = await api("/api/self-update/check")
           updateAvailable.set(checked?.state === "available" || checked?.state === "installed")
           return
@@ -2207,6 +2308,11 @@
         toggleSidebar()
         return
       }
+      if (event.shiftKey && event.key.toLowerCase() === "c") {
+        event.preventDefault()
+        toggleVpn()
+        return
+      }
       if (event.key === "1") { event.preventDefault(); selectTab("vpn") }
       else if (event.key === "2") { event.preventDefault(); selectTab("locations") }
       else if (event.key === "3") { event.preventDefault(); selectTab("pairing") }
@@ -2222,8 +2328,12 @@
     useEventListener("blur", () => { cmdHeld.set(false) }, { target: window })
 
     onMount(() => {
-      refreshVpnStatus(false)
-      refreshSettings()
+      Promise.all([refreshVpnStatus(false), refreshSettings()]).then(() => {
+        const target = vpnRegions().find(r => r.id === selectedRegion())
+        if (settingsState().autoConnect && !vpnConnected() && target?.configured) {
+          toggleVpn()
+        }
+      })
       refreshLocation()
       checkUpdateBadge()
       if (initialTab === "pairing") loadPairing()
@@ -2234,12 +2344,22 @@
       }, 1000)
 
       let appearanceChannel = null
+      let settingsChannel = null
       if (typeof BroadcastChannel === "function") {
         try {
           appearanceChannel = new BroadcastChannel(APPEARANCE_KEY)
           appearanceChannel.onmessage = (ev) => {
             const next = ev.data?.colorMode
             if (next) applyAppearance(next === "system" ? "auto" : next)
+          }
+        }
+        catch {}
+        try {
+          settingsChannel = new BroadcastChannel("vpn-app-settings")
+          settingsChannel.onmessage = () => {
+            refreshSettings()
+            refreshLocation()
+            refreshVpnStatus(false)
           }
         }
         catch {}
@@ -2254,6 +2374,7 @@
         clearInterval(clockTimer)
         window.removeEventListener("storage", onStorage)
         if (appearanceChannel) { try { appearanceChannel.close() } catch {} }
+        if (settingsChannel) { try { settingsChannel.close() } catch {} }
       })
     })
   </script>

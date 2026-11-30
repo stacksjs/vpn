@@ -257,15 +257,27 @@
       catch {}
     }
 
+    function notifySettingsChanged() {
+      if (typeof BroadcastChannel !== 'function') return
+      try {
+        const ch = new BroadcastChannel('vpn-app-settings')
+        ch.postMessage({ type: 'settings-changed' })
+        ch.close()
+      }
+      catch {}
+    }
+
     async function setSetting(key, value) {
       const res = await api('/api/settings/update', { [key]: value })
       if (res?.settings) settingsState.set(res.settings)
+      notifySettingsChanged()
       showToast(res?.error || 'Setting saved')
     }
 
     async function uninstallHelper() {
       const res = await api('/api/helper/uninstall')
       helperMeta.set({ present: Boolean(res?.helperPresent), ready: Boolean(res?.helperReady) })
+      notifySettingsChanged()
       showToast(res?.error || 'Privileged helper removed')
     }
 

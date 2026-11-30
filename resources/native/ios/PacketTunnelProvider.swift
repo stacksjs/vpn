@@ -82,7 +82,7 @@ enum TunnelStartFailure: LocalizedError {
             return "No server in \(region) is offering to carry traffic right now."
         case let .pinnedExitAbsent(region):
             return "The server this device was paired to in \(region) is not reachable right now. "
-                 + "BuddyVPN will not use a different one — re-pair this device to change which server it trusts."
+                 + "VPN will not use a different one. Re-pair this device to change which server it trusts."
         }
     }
 }

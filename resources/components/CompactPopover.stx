@@ -5,9 +5,10 @@
       <span class="compact-name">VPN</span>
     </div>
     <span class="compact-timer mono-num" :show="vpnConnected()" :text="vpnTimerText()"></span>
+    <span class="compact-status-pill" :show="!vpnConnected()" :text="vpnStateLabel()"></span>
   </header>
 
-  <section class="compact-hero">
+  <section class="compact-hero" :data-connected="vpnConnected() ? 'true' : null">
     <button
       type="button"
       class="compact-power"
@@ -16,13 +17,14 @@
       @click="toggleVpn()"
       aria-label="Toggle VPN"
     >
-      <span class="i-f7-power" aria-hidden="true"></span>
+      <span :class="vpnConnected() ? 'i-f7-stop-fill' : 'i-f7-power'" aria-hidden="true"></span>
     </button>
     <div class="compact-state" :text="vpnStateLabel()"></div>
     <div class="compact-sub" :text="currentRegionLabel()"></div>
   </section>
 
   <section class="compact-rows">
+    <div class="compact-section-label">Exit Locations</div>
     <button
       type="button"
       class="compact-row"
@@ -31,9 +33,16 @@
       :data-selected="selectedRegion() === region.id ? 'true' : null"
       @click="chooseRegion(region.id)"
     >
-      <span class="i-f7-globe" aria-hidden="true"></span>
-      <span class="compact-row-label" :text="region.country + (region.city ? ' · ' + region.city : '')"></span>
+      <span class="compact-row-code" :text="region.code || region.id.slice(0, 2).toUpperCase()"></span>
+      <span class="compact-row-label" :text="region.country + (region.city ? ' · ' + region.city.split(',')[0] : '')"></span>
       <span class="compact-row-tag" :show="selectedRegion() === region.id">Active</span>
+      <span class="compact-row-muted" :show="selectedRegion() !== region.id && !region.configured">Deploy</span>
     </button>
   </section>
+
+  <footer class="compact-foot">
+    <button type="button" class="compact-link" @click="openFullWindow()">Open VPN</button>
+    <span class="compact-foot-sep" aria-hidden="true">·</span>
+    <button type="button" class="compact-link" @click="openSettings()">Settings…</button>
+  </footer>
 </div>
