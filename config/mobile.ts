@@ -40,7 +40,7 @@ export default {
       shape: 'rounded',
     },
     orientations: ['portrait'],
-    urlSchemes: ['buddyvpn'],
+    urlSchemes: ['vpn', 'buddyvpn'],
     appShortcuts: [
       {
         id: 'connect-vpn',
@@ -85,7 +85,7 @@ export default {
       size: 96,
       shape: 'rounded',
     },
-    urlSchemes: ['buddyvpn'],
+    urlSchemes: ['vpn', 'buddyvpn'],
     capabilities: {
       haptics: true,
       secureStorage: true,

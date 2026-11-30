@@ -115,7 +115,7 @@ export function forgetPairing(): void {
 }
 
 export function applyPairingUrl(rawUrl: string): { ok: boolean, message: string, region?: string } | null {
-  if (!rawUrl || !rawUrl.startsWith('buddyvpn://')) return null
+  if (!rawUrl || (!rawUrl.startsWith('vpn://') && !rawUrl.startsWith('buddyvpn://'))) return null
   try {
     const parsed = new URL(rawUrl)
     const coordinator = parsed.searchParams.get('coordinator') || parsed.searchParams.get('host') || parsed.hostname
