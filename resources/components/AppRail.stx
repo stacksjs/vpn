@@ -1,0 +1,99 @@
+<aside
+  id="app-sidebar"
+  class="rail"
+  aria-label="Primary navigation"
+  :data-shortcuts-visible="cmdHeld() ? 'true' : null"
+>
+  <div class="rail-sections">
+    <button
+      type="button"
+      class="side-row rail-item"
+      data-rail-item
+      data-tone="vpn"
+      :data-active="activeTab() === 'vpn' ? 'true' : null"
+      :data-scanning="vpnConnected() || vpnPhase() === 'connecting' ? 'true' : null"
+      :aria-current="activeTab() === 'vpn' ? 'page' : null"
+      @click="selectTab('vpn')"
+    >
+      <span class="side-tile" aria-hidden="true">
+        <span class="i-f7-shield-lefthalf-fill"></span>
+      </span>
+      <span class="side-label">VPN</span>
+      <span class="side-pulse" aria-hidden="true"></span>
+      <kbd class="side-shortcut">⌘1</kbd>
+    </button>
+
+    <button
+      type="button"
+      class="side-row rail-item"
+      data-rail-item
+      data-tone="desk"
+      :data-active="activeTab() === 'locations' ? 'true' : null"
+      :aria-current="activeTab() === 'locations' ? 'page' : null"
+      @click="selectTab('locations')"
+    >
+      <span class="side-tile" aria-hidden="true">
+        <span class="i-f7-globe"></span>
+      </span>
+      <span class="side-label">Exit Locations</span>
+      <span class="side-count" :show="configuredRegionCount() > 0" :text="configuredRegionCount()"></span>
+      <kbd class="side-shortcut">⌘2</kbd>
+    </button>
+
+    <button
+      type="button"
+      class="side-row rail-item"
+      data-rail-item
+      data-tone="overview"
+      :data-active="activeTab() === 'pairing' ? 'true' : null"
+      :aria-current="activeTab() === 'pairing' ? 'page' : null"
+      @click="selectTab('pairing')"
+    >
+      <span class="side-tile" aria-hidden="true">
+        <span class="i-f7-qrcode"></span>
+      </span>
+      <span class="side-label">Mobile Pairing</span>
+      <kbd class="side-shortcut">⌘3</kbd>
+    </button>
+  </div>
+
+  <div class="rail-foot">
+    <div class="rail-utilities">
+      <button
+        type="button"
+        class="side-utility"
+        :data-active="activeTab() === 'settings' ? 'true' : null"
+        @click="selectTab('settings')"
+      >
+        <span class="i-f7-gear-alt-fill" aria-hidden="true"></span>
+        <span>Settings</span>
+        <kbd class="side-shortcut">⌘,</kbd>
+      </button>
+    </div>
+
+    <div class="side-status-card">
+      <div class="side-status-row">
+        <span class="side-status-dot" :class="vpnConnected() ? 'is-live' : vpnPhase() ? 'is-busy' : ''"></span>
+        <span class="side-status-name" :text="vpnConnected() ? currentRegionLabel() : 'VPN standby'"></span>
+        <button
+          type="button"
+          class="side-status-btn"
+          :class="vpnConnected() ? 'is-on' : ''"
+          :disabled="Boolean(vpnPhase())"
+          @click="toggleVpn()"
+          :text="vpnPhase() === 'connecting' ? '...' : vpnConnected() ? 'Off' : 'On'"
+        ></button>
+      </div>
+      <button type="button" class="side-desk-chip" @click="copyVpnPublicKey()" title="Copy device public key">
+        <span class="side-desk-label">Key</span>
+        <span class="side-desk-code" :text="vpnPublicKeyTiny()"></span>
+        <span class="i-f7-doc-on-doc side-desk-copy" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <p class="side-local">
+      <span class="i-f7-lock-fill" aria-hidden="true"></span>
+      <span>ts-vpn · Full tunnel &amp; kill switch</span>
+    </p>
+  </div>
+</aside>

@@ -1,33 +1,62 @@
 import { response, route } from '@stacksjs/router'
+import {
+  connectVpnRegion,
+  disconnectVpn,
+  getPairingPayload,
+  getPublicLocation,
+  getSettingsPayload,
+  getVpnStatus,
+  removeVpnHelper,
+  updateVpnSettings,
+} from '../app/Support/vpn-service'
 
-/**
- * This file is the entry point for your application's API routes.
- * The routes defined here are automatically registered. Last but
- * not least, you may also create any other `routes/*.ts` files.
- *
- * Every route in this file is mounted under `/api`. The prefix comes from
- * the `'api'` key in `app/Routes.ts` and lines up with the path the dev
- * proxy forwards (`/api/*`), so `route.get('/hello', ...)` below answers
- * `GET /api/hello`. Paths at the document root belong in a route file
- * whose registry entry sets `prefix: ''`.
- *
- * Framework routes (auth, dashboard, commerce, CMS, etc.) are loaded
- * automatically from storage/framework/defaults/routes/dashboard.ts.
- * You do NOT need to define them here — only add your own custom routes.
- *
- * @see https://docs.stacksjs.com/routing
- */
+async function readBody(request: Request): Promise<Record<string, unknown>> {
+  try {
+    const parsed = await request.json()
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {}
+  }
+  catch {
+    return {}
+  }
+}
 
-// Your custom routes go here. This one answers `GET /api/hello`:
-route.get('/hello', () => response.text('hello world'))
+route.get('/health', () => response.json({ ok: true, app: 'VPN' }))
 
-// `/coming-soon` is served as an STX view from
-// `storage/framework/defaults/resources/views/coming-soon.stx`. The
-// view auto-resolves through stx-serve, so no route registration is
-// needed here. To activate the holding page across the whole app:
-//
-//   ./buddy coming-soon [--secret=my-magic-token]
-//
-// Launch the site with `./buddy launch`. Maintenance mode (503 page,
-// distinct cookie + state file) is the separate `./buddy down` /
-// `./buddy up` pair.
+route.post('/status', async (request: Request) => {
+  const payload = await readBody(request)
+  return response.json(getVpnStatus(payload.refresh === true))
+})
+
+route.post('/connect', async (request: Request) => {
+  const payload = await readBody(request)
+  const region = typeof payload.region === 'string' ? payload.region : ''
+  return response.json(connectVpnRegion(region))
+})
+
+route.post('/disconnect', () => {
+  return response.json(disconnectVpn())
+})
+
+route.post('/location', async () => {
+  return response.json(await getPublicLocation())
+})
+
+route.post('/pairing', async (request: Request) => {
+  const payload = await readBody(request)
+  if (typeof payload.region !== 'string')
+    return response.json({ success: false, error: 'No location given' }, 400)
+  return response.json(getPairingPayload(payload.region))
+})
+
+route.post('/settings', () => {
+  return response.json(getSettingsPayload())
+})
+
+route.post('/settings/update', async (request: Request) => {
+  const payload = await readBody(request)
+  return response.json(updateVpnSettings(payload))
+})
+
+route.post('/helper/uninstall', () => {
+  return response.json(removeVpnHelper())
+})

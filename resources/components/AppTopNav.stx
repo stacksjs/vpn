@@ -1,0 +1,85 @@
+<header class="topnav" :data-tone="activeTone()">
+  <div class="toolbar-nav">
+    <button
+      type="button"
+      class="toolbar-button"
+      aria-label="Toggle Sidebar"
+      aria-controls="app-sidebar"
+      :aria-expanded="!sidebarCollapsed() ? 'true' : 'false'"
+      title="Toggle Sidebar (⌥⌘S)"
+      @click="toggleSidebar()"
+    >
+      <span class="i-f7-sidebar-left" aria-hidden="true"></span>
+    </button>
+
+    <div class="toolbar-history" role="group" aria-label="Navigation history">
+      <button
+        type="button"
+        class="toolbar-button"
+        aria-label="Back"
+        title="Back (⌘[)"
+        :disabled="!canGoBack()"
+        @click="goBack()"
+      >
+        <span class="i-f7-chevron-left" aria-hidden="true"></span>
+      </button>
+      <button
+        type="button"
+        class="toolbar-button"
+        aria-label="Forward"
+        title="Forward (⌘])"
+        :disabled="!canGoForward()"
+        @click="goForward()"
+      >
+        <span class="i-f7-chevron-right" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toolbar-title" aria-live="polite">
+    <span class="toolbar-crumb-current" :text="activeTitle()"></span>
+  </div>
+
+  <div class="profile" data-profile>
+    <button
+      type="button"
+      class="profile-chip"
+      aria-haspopup="menu"
+      :aria-expanded="profileMenuOpen() ? 'true' : 'false'"
+      @click="toggleProfileMenu()"
+    >
+      <span class="profile-avatar" aria-hidden="true">
+        <span class="i-f7-shield-lefthalf-fill"></span>
+      </span>
+      <span class="profile-name" :text="currentRegionLabel()"></span>
+      <span class="profile-live-dot" :show="vpnConnected()" aria-hidden="true"></span>
+      <span class="i-f7-chevron-down profile-caret" aria-hidden="true"></span>
+    </button>
+
+    <div class="profile-menu" role="menu" :show="profileMenuOpen()">
+      <div class="profile-menu-head">
+        <span class="profile-menu-title" :text="vpnConnected() ? 'VPN Connected' : 'VPN Standby'"></span>
+        <span class="profile-menu-sub" :text="currentRegionLabel()"></span>
+      </div>
+      <div class="profile-menu-sep" role="separator"></div>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="toggleVpn(); closeProfileMenu()">
+        <span class="i-f7-power" aria-hidden="true"></span>
+        <span :text="vpnConnected() ? 'Disconnect VPN' : 'Connect VPN'"></span>
+      </button>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="toggleSetting('allowLan'); closeProfileMenu()">
+        <span class="i-f7-wifi" aria-hidden="true"></span>
+        <span :text="settingsState().allowLan ? 'Block Local Network' : 'Allow Local Network'"></span>
+      </button>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="selectTab('pairing'); closeProfileMenu()">
+        <span class="i-f7-qrcode" aria-hidden="true"></span>
+        <span>Pair Phone or Tablet</span>
+      </button>
+      <div class="profile-menu-sep" role="separator"></div>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="selectTab('settings'); closeProfileMenu()">
+        <span class="i-f7-gear-alt-fill" aria-hidden="true"></span>
+        <span>Settings</span>
+        <kbd class="profile-menu-kbd">⌘,</kbd>
+      </button>
+    </div>
+  </div>
+</header>

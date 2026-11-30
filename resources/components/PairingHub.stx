@@ -1,0 +1,67 @@
+<div class="hub" data-tone="overview" :show="activeTab() === 'pairing'">
+  <section class="hub-stage hub-stage-compact">
+    <div class="hub-art">
+      <div class="hub-orb" aria-hidden="true">
+        <span class="hub-orb-glow"></span>
+        <span class="hub-orb-body">
+          <span class="hub-orb-icon i-f7-qrcode"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="hub-intro">
+      <h1 class="hub-name">Mobile Pairing</h1>
+      <p class="hub-headline" :text="currentRegionLabel()"></p>
+      <p class="hub-lede">
+        Pair your iPhone, iPad, or Android device with this exit region by scanning a one-time pairing QR code. Credentials stay on your devices and never touch third-party servers.
+      </p>
+    </div>
+  </section>
+
+  <div class="hub-panels">
+    <section class="hub-panel">
+      <header class="hub-panel-head">
+        <h2 class="hub-panel-title">Pairing QR Code</h2>
+        <button type="button" class="hub-panel-link" @click="loadPairing()">Refresh</button>
+      </header>
+
+      <div class="hub-panel-body">
+        <div class="pairing-box">
+          <div class="pairing-qr" :show="Boolean(pairingData()?.svg)" :html="pairingData()?.svg || ''"></div>
+          <p class="hub-panel-empty" :show="!pairingData()?.svg" :text="pairingError() || 'Select a deployed exit region to generate its pairing QR code.'"></p>
+          <p class="hub-panel-note" :show="Boolean(pairingData()?.svg)">
+            Open the mobile app and scan this QR code to configure <strong :text="currentRegionLabel()"></strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-panel">
+      <header class="hub-panel-head">
+        <h2 class="hub-panel-title">Device Identity</h2>
+        <button type="button" class="hub-panel-link" @click="copyVpnPublicKey()">Copy Key</button>
+      </header>
+
+      <div class="hub-panel-body">
+        <div class="hub-info-card">
+          <div class="hub-info-line">
+            <span class="hub-info-label">Public key</span>
+            <span class="hub-info-val mono-num" :text="vpnPublicKeyShort()"></span>
+          </div>
+          <div class="hub-info-line">
+            <span class="hub-info-label">Selected exit</span>
+            <span class="hub-info-val" :text="currentRegionLabel()"></span>
+          </div>
+          <div class="hub-info-line">
+            <span class="hub-info-label">Kill switch</span>
+            <span class="hub-info-val" :text="settingsState().allowLan ? 'Always on · LAN allowed' : 'Always on · Strict'"></span>
+          </div>
+        </div>
+
+        <p class="hub-panel-note">
+          Treat pairing codes like passwords: anyone who scans the QR code joins your private VPN coordinator.
+        </p>
+      </div>
+    </section>
+  </div>
+</div>

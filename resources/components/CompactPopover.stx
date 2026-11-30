@@ -1,0 +1,39 @@
+<div class="compact-shell" :show="isCompact()">
+  <header class="compact-head">
+    <div class="compact-brand">
+      <span class="compact-dot" :class="vpnConnected() ? 'is-live' : vpnPhase() ? 'is-busy' : ''"></span>
+      <span class="compact-name">VPN</span>
+    </div>
+    <span class="compact-timer mono-num" :show="vpnConnected()" :text="vpnTimerText()"></span>
+  </header>
+
+  <section class="compact-hero">
+    <button
+      type="button"
+      class="compact-power"
+      :class="vpnConnected() ? 'is-on' : ''"
+      :disabled="Boolean(vpnPhase())"
+      @click="toggleVpn()"
+      aria-label="Toggle VPN"
+    >
+      <span class="i-f7-power" aria-hidden="true"></span>
+    </button>
+    <div class="compact-state" :text="vpnStateLabel()"></div>
+    <div class="compact-sub" :text="currentRegionLabel()"></div>
+  </section>
+
+  <section class="compact-rows">
+    <button
+      type="button"
+      class="compact-row"
+      :for="region in vpnRegions().slice(0, 4)"
+      :key="region.id"
+      :data-selected="selectedRegion() === region.id ? 'true' : null"
+      @click="chooseRegion(region.id)"
+    >
+      <span class="i-f7-globe" aria-hidden="true"></span>
+      <span class="compact-row-label" :text="region.country + (region.city ? ' · ' + region.city : '')"></span>
+      <span class="compact-row-tag" :show="selectedRegion() === region.id">Active</span>
+    </button>
+  </section>
+</div>

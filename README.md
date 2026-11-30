@@ -1,36 +1,24 @@
-# Vpn
+# VPN
 
-A [Stacks](https://stacksjs.com) application.
+A standalone macOS and web VPN app built with [Stacks](https://stacksjs.org), STX, Craft, and [`ts-vpn`](https://github.com/stacksjs/ts-vpn).
 
-## Getting started
+## Features
+
+- **One-Click Encrypted VPN**: Route all system traffic through your own self-hosted exit regions.
+- **Built-In Kill Switch**: Block unprotected packets via macOS `pf` rules if the connection drops unexpectedly.
+- **Exit Location Switcher**: Search and switch between deployed exit regions with instant reconnect.
+- **Mobile QR Pairing**: Generate local QR codes to pair phones and tablets with your private VPN coordinator.
+- **Menu Bar Compact Mode**: Open `/app?compact=1` for a compact menu bar popover experience.
+
+## Quick Start
 
 ```bash
-./buddy dev
+bun install
+./buddy dev          # Run web + STX app UI at http://localhost:3000/app
+bun run dev:desktop  # Open the native macOS Craft desktop app
+bun run build:desktop
 ```
 
-`./buddy doctor` checks your setup if anything does not start.
+## License
 
-## Everyday commands
-
-| Command | What it does |
-|---|---|
-| `./buddy dev` | Start the development servers |
-| `./buddy migrate` | Apply pending database migrations |
-| `./buddy test` | Run the test suite |
-| `./buddy typecheck` | Type check `app/`, `config/`, `resources/` and `routes/` |
-| `./buddy lint` | Lint, and `./buddy lint:fix` to fix what can be fixed |
-| `./buddy upgrade` | Move to the latest Stacks release |
-| `./buddy list` | Every other command |
-
-## Where things live
-
-- `app/`, `resources/`, `routes/`, `database/`: your application.
-- `config/`: every setting, one typed file per subsystem. System dependencies
-  are declared in `config/deps.ts`, and `deps.yaml` is generated from it.
-- `storage/framework/defaults`: the framework's default models, actions, views
-  and routes. It is a gitignored link to `node_modules/@stacksjs/defaults`, so
-  it upgrades with the `stacks` dependency. Override any default by creating the
-  same path under `app/` or `resources/`, or run `./buddy publish:defaults` to
-  commit a copy of the whole tree instead.
-
-Read more at [stacksjs.com/docs](https://stacksjs.com/docs).
+MIT

@@ -1,10 +1,18 @@
 import { response, route } from '@stacksjs/router'
+import { getSettingsPayload, getVpnStatus } from '../Support/vpn-service'
 
 /**
- * Routes only the desktop app serves. They run inside the app, on 127.0.0.1,
- * next to everything in routes/ - which is mounted as `app/Routes.ts` says
- * (`routes/api.ts` under /api). These are not prefixed: write the full path.
- *
- * Whatever this file imports is compiled into the built app.
+ * Desktop-only routes served on 127.0.0.1 inside the Mac app bundle.
  */
-route.get('/api/desktop/status', () => response.json({ app: "Vpn", ok: true }))
+route.get('/api/desktop/status', () => {
+  const status = getVpnStatus(false)
+  const prefs = getSettingsPayload()
+  return response.json({
+    app: 'VPN',
+    ok: true,
+    connected: Boolean(status.connected),
+    defaultRegion: status.defaultRegion,
+    uptimeSeconds: status.uptimeSeconds,
+    settings: prefs.settings,
+  })
+})

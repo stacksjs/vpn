@@ -1,21 +1,56 @@
 <script client>
-// A native screen: AppKit views, not HTML. `fetch` with a relative URL goes
-// to the app's agent, which answers from app/Desktop/Agent.ts and routes/.
-const status = state('Starting...')
+const connected = state(false)
+const region = state('us-west')
+const statusLine = state('Starting VPN agent...')
+const busy = state(false)
 
-onMount(async () => {
+async function refresh() {
   try {
-    const response = await fetch('/api/desktop/status')
-    const body = await response.json()
-    status.set(`${body.app} is running its own API on this Mac.`)
+    const res = await fetch('/api/desktop/status')
+    const data = await res.json()
+    connected.set(Boolean(data.connected))
+    if (data.defaultRegion)
+      region.set(data.defaultRegion)
+    statusLine.set(
+      data.connected
+        ? `Encrypted via ${data.defaultRegion || 'default exit'}`
+        : 'Traffic is not routed through VPN',
+    )
   }
   catch {
-    status.set('The agent did not answer. Is the app running from buddy dev:desktop?')
+    statusLine.set('Waiting for local VPN agent...')
   }
+}
+
+async function toggleVpn() {
+  if (busy())
+    return
+  busy.set(true)
+  try {
+    await fetch(connected() ? '/api/disconnect' : '/api/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ region: region() }),
+    })
+    await refresh()
+  }
+  finally {
+    busy.set(false)
+  }
+}
+
+onMount(() => {
+  refresh()
 })
 </script>
 
-<View class="flex-1 flex-col gap-3 items-center justify-center p-8" testID="main">
-  <Text class="font-semibold text-[22px]" :text="'Vpn'" />
-  <Text class="text-[13px]" style="color: secondaryLabel" :text="status()" testID="main-status" />
+<View class="flex-1 flex-col gap-4 items-center justify-center p-8" testID="main">
+  <Text class="text-[12px] font-medium" style="color: secondaryLabel" :text="'PRIVATE VPN'" />
+  <Text class="font-semibold text-[32px]" :text="connected() ? 'Protected' : 'Disconnected'" testID="vpn-state" />
+  <Text class="text-[13px]" style="color: secondaryLabel" :text="statusLine()" testID="main-status" />
+  <Button
+    :title="busy() ? 'Working...' : connected() ? 'Disconnect' : 'Connect VPN'"
+    @click="toggleVpn()"
+    testID="vpn-toggle"
+  />
 </View>

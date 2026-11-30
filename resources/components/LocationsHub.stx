@@ -1,0 +1,88 @@
+<div class="hub" data-tone="desk" :show="activeTab() === 'locations'">
+  <section class="hub-stage hub-stage-compact">
+    <div class="hub-art">
+      <div class="hub-orb" aria-hidden="true">
+        <span class="hub-orb-glow"></span>
+        <span class="hub-orb-body">
+          <span class="hub-orb-icon i-f7-globe"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="hub-intro">
+      <h1 class="hub-name">Exit Locations</h1>
+      <p class="hub-headline" :text="currentRegionLabel()"></p>
+      <p class="hub-lede">
+        Switch between your deployed self-hosted exit regions at any time. Selecting a new region while connected automatically reconnects through the new exit.
+      </p>
+    </div>
+  </section>
+
+  <div class="hub-panels">
+    <section class="hub-panel">
+      <header class="hub-panel-head">
+        <h2 class="hub-panel-title">All Exit Regions</h2>
+        <span class="hub-panel-aside" :text="configuredRegionCount() + ' configured'"></span>
+      </header>
+
+      <div class="hub-panel-body">
+        <div class="glass-search">
+          <span class="i-f7-search" aria-hidden="true"></span>
+          <input
+            type="search"
+            placeholder="Search by city, country, or region ID..."
+            :value="regionQuery()"
+            @input="regionQuery.set($event.target.value)"
+          />
+        </div>
+
+        <div class="glass-list">
+          <button
+            type="button"
+            class="glass-list-row glass-list-selectable"
+            :for="region in filteredRegions()"
+            :key="region.id"
+            :data-selected="selectedRegion() === region.id ? 'true' : null"
+            @click="chooseRegion(region.id)"
+          >
+            <span class="glass-list-icon" aria-hidden="true"><span class="i-f7-globe"></span></span>
+            <div class="glass-list-text">
+              <span class="glass-list-name" :text="region.country + (region.city ? ' · ' + region.city : '')"></span>
+              <span class="glass-list-sub" :text="region.configured ? region.id + ' · Deployed & ready' : region.id + ' · Deploy with ts-vpn'"></span>
+            </div>
+            <span class="glass-pill-tag" :show="selectedRegion() === region.id">Active</span>
+            <span class="glass-dim-tag" :show="selectedRegion() !== region.id && !region.configured">Deploy</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-panel">
+      <header class="hub-panel-head">
+        <h2 class="hub-panel-title">Active Route</h2>
+        <button type="button" class="hub-panel-link" @click="toggleVpn()" :text="vpnConnected() ? 'Disconnect' : 'Connect'"></button>
+      </header>
+
+      <div class="hub-panel-body">
+        <div class="hub-info-card">
+          <div class="hub-info-line">
+            <span class="hub-info-label">Current exit</span>
+            <span class="hub-info-val" :text="currentRegionLabel()"></span>
+          </div>
+          <div class="hub-info-line">
+            <span class="hub-info-label">Visible location</span>
+            <span class="hub-info-val mono-num" :text="vpnLocationLabel()"></span>
+          </div>
+          <div class="hub-info-line">
+            <span class="hub-info-label">DNS preset</span>
+            <span class="hub-info-val" :text="dnsLabel()"></span>
+          </div>
+        </div>
+
+        <p class="hub-panel-note">
+          Exit nodes are provisioned from your own cloud account via <code>localtunnels</code> or <code>ts-vpn</code>, so only your devices hold tunnel credentials.
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
