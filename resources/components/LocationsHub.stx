@@ -11,7 +11,7 @@
 
     <div class="hub-intro">
       <h1 class="hub-name">Exit Locations</h1>
-      <p class="hub-headline" :text="currentRegionLabel()"></p>
+      <p class="hub-headline" :text="shortRegionLabel()"></p>
       <p class="hub-lede">
         Switch between your deployed self-hosted exit regions at any time. Selecting a new region while connected automatically reconnects through the new exit.
       </p>
@@ -36,7 +36,7 @@
           />
         </div>
 
-        <div class="glass-list">
+        <div class="glass-list glass-list-scroll">
           <button
             type="button"
             class="glass-list-row glass-list-selectable"
@@ -45,10 +45,10 @@
             :data-selected="selectedRegion() === region.id ? 'true' : null"
             @click="chooseRegion(region.id)"
           >
-            <span class="glass-list-icon" aria-hidden="true"><span class="i-f7-globe"></span></span>
+            <span class="region-badge" :text="region.code || region.id.slice(0, 2).toUpperCase()"></span>
             <div class="glass-list-text">
               <span class="glass-list-name" :text="region.country + (region.city ? ' · ' + region.city : '')"></span>
-              <span class="glass-list-sub" :text="region.configured ? region.id + ' · Deployed & ready' : region.id + ' · Deploy with ts-vpn'"></span>
+              <span class="glass-list-sub" :text="region.configured ? region.id + ' · Deployed & ready' : region.id + ' · Not deployed yet'"></span>
             </div>
             <span class="glass-pill-tag" :show="selectedRegion() === region.id">Active</span>
             <span class="glass-dim-tag" :show="selectedRegion() !== region.id && !region.configured">Deploy</span>
@@ -59,7 +59,7 @@
 
     <section class="hub-panel">
       <header class="hub-panel-head">
-        <h2 class="hub-panel-title">Active Route</h2>
+        <h2 class="hub-panel-title">Active Route &amp; Deployment</h2>
         <button type="button" class="hub-panel-link" @click="toggleVpn()" :text="vpnConnected() ? 'Disconnect' : 'Connect'"></button>
       </header>
 
@@ -79,8 +79,13 @@
           </div>
         </div>
 
+        <div class="code-copy-row">
+          <code class="mono-num">lt vpn:deploy --region us-west</code>
+          <button type="button" class="hub-panel-link" @click="copyDeployCommand()">Copy</button>
+        </div>
+
         <p class="hub-panel-note">
-          Exit nodes are provisioned from your own cloud account via <code>localtunnels</code> or <code>ts-vpn</code>, so only your devices hold tunnel credentials.
+          Deploy exit nodes to your own cloud account with one command so only your devices hold tunnel credentials.
         </p>
       </div>
     </section>

@@ -62,11 +62,11 @@
       <button
         type="button"
         class="side-utility"
-        :data-active="activeTab() === 'settings' ? 'true' : null"
-        @click="selectTab('settings')"
+        @click="openSettings(updateAvailable() ? 'software-update' : undefined)"
       >
         <span class="i-f7-gear-alt-fill" aria-hidden="true"></span>
         <span>Settings</span>
+        <span class="side-update-dot" :show="updateAvailable()" title="Update available" aria-hidden="true"></span>
         <kbd class="side-shortcut">⌘,</kbd>
       </button>
     </div>
@@ -74,7 +74,7 @@
     <div class="side-status-card">
       <div class="side-status-row">
         <span class="side-status-dot" :class="vpnConnected() ? 'is-live' : vpnPhase() ? 'is-busy' : ''"></span>
-        <span class="side-status-name" :text="vpnConnected() ? currentRegionLabel() : 'VPN standby'"></span>
+        <span class="side-status-name" :text="vpnConnected() ? shortRegionLabel() : 'VPN standby'"></span>
         <button
           type="button"
           class="side-status-btn"

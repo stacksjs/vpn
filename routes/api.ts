@@ -9,6 +9,7 @@ import {
   removeVpnHelper,
   updateVpnSettings,
 } from '../app/Support/vpn-service'
+import { selfUpdater } from '../app/Support/self-update'
 
 async function readBody(request: Request): Promise<Record<string, unknown>> {
   try {
@@ -59,4 +60,20 @@ route.post('/settings/update', async (request: Request) => {
 
 route.post('/helper/uninstall', () => {
   return response.json(removeVpnHelper())
+})
+
+route.post('/self-update/status', async () => {
+  return response.json({ success: true, ...(await selfUpdater.getStatus()) })
+})
+
+route.post('/self-update/check', async () => {
+  return response.json({ success: true, ...(await selfUpdater.check()) })
+})
+
+route.post('/self-update/install', async () => {
+  return response.json({ success: true, ...(await selfUpdater.downloadAndInstall()) })
+})
+
+route.post('/self-update/relaunch', async () => {
+  return response.json({ success: true, ...(await selfUpdater.relaunch()) })
 })

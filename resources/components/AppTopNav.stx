@@ -51,7 +51,7 @@
       <span class="profile-avatar" aria-hidden="true">
         <span class="i-f7-shield-lefthalf-fill"></span>
       </span>
-      <span class="profile-name" :text="currentRegionLabel()"></span>
+      <span class="profile-name" :text="shortRegionLabel()"></span>
       <span class="profile-live-dot" :show="vpnConnected()" aria-hidden="true"></span>
       <span class="i-f7-chevron-down profile-caret" aria-hidden="true"></span>
     </button>
@@ -75,9 +75,13 @@
         <span>Pair Phone or Tablet</span>
       </button>
       <div class="profile-menu-sep" role="separator"></div>
-      <button type="button" class="profile-menu-item" role="menuitem" @click="selectTab('settings'); closeProfileMenu()">
+      <button type="button" class="profile-menu-item" role="menuitem" @click="openSettings('software-update'); closeProfileMenu()">
+        <span class="i-f7-arrow-down-circle-fill" aria-hidden="true"></span>
+        <span>Check for Updates…</span>
+      </button>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="openSettings(); closeProfileMenu()">
         <span class="i-f7-gear-alt-fill" aria-hidden="true"></span>
-        <span>Settings</span>
+        <span>Settings…</span>
         <kbd class="profile-menu-kbd">⌘,</kbd>
       </button>
     </div>

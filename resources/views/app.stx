@@ -1642,7 +1642,71 @@
     }
   </style>
   <style>
-    .hub-stage-compact { min-height: 220px; }
+    /* ---------- Window-Height & Compact Rhythm Optimizations ---------- */
+    .hub {
+      gap: clamp(12px, 2.2cqh, 22px);
+      padding: clamp(10px, 1.8cqh, 20px) clamp(20px, 3.2cqw, 34px) clamp(14px, 2.2cqh, 22px);
+    }
+    .hub-stage-compact { min-height: 0; }
+    .hub-panel { min-height: 0; }
+    .hub-panel-actions { display: inline-flex; align-items: center; gap: 8px; }
+    .settings-page { max-width: 740px; }
+    .region-badge {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgb(255 255 255 / .14);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .code-copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid rgb(255 255 255 / .14);
+      background: rgb(0 0 0 / .22);
+    }
+    .code-copy-row code { font-size: 12px; color: rgb(255 255 255 / .92); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .glass-select {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid rgb(255 255 255 / .2);
+      background: rgb(0 0 0 / .22);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .side-update-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff453a;
+      box-shadow: 0 0 0 2px rgb(255 69 58 / .25);
+      flex: none;
+    }
+
+    @container page (max-height: 660px) {
+      .hub { justify-content: flex-start; gap: 12px; padding: 10px 22px 14px; }
+      .hub-stage { grid-template-columns: 146px minmax(0, 1fr); gap: 20px; }
+      .hub-orb { width: 108px; height: 108px; }
+      .hub-orb-icon { width: 44px; height: 44px; }
+      .hub-run-button { width: 64px; height: 64px; font-size: 12px; }
+      .hub-headline { font-size: clamp(24px, 3.2cqw, 32px); }
+      .hub-lede { font-size: 13px; margin-bottom: 10px; }
+      .hub-feature { padding: 8px 12px; }
+      .hub-panel { padding: 14px 16px; }
+      .hub-panel-body { gap: 9px; }
+      .hub-stat { padding: 8px 10px; }
+    }
   </style>
 </head>
 <body>
@@ -1661,7 +1725,6 @@
           <VpnHub />
           <LocationsHub />
           <PairingHub />
-          <SettingsSheet />
         </main>
       </div>
     </div>
@@ -1676,19 +1739,20 @@
 
   <script client>
     const APPEARANCE_KEY = "vpn-app-appearance"
+    const SETTINGS_STORAGE_KEY = "vpn"
     const REGION_KEY = "vpn-app-region"
     const TAB_META = {
       vpn: { title: "VPN", tone: "vpn" },
       locations: { title: "Exit Locations", tone: "desk" },
       pairing: { title: "Mobile Pairing", tone: "overview" },
-      settings: { title: "Settings", tone: "" },
     }
 
     const searchParams = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams()
     const isCompact = state(searchParams.has("compact"))
-    const initialTab = ["vpn", "locations", "pairing", "settings"].includes(searchParams.get("tab") || "")
+    const initialTab = ["vpn", "locations", "pairing"].includes(searchParams.get("tab") || "")
       ? (searchParams.get("tab") || "vpn")
       : "vpn"
+    const updateAvailable = state(false)
 
     const activeTab = state(initialTab)
     const navHistory = state([initialTab])
@@ -1760,6 +1824,48 @@
       document.documentElement.classList.toggle("sidebar-collapsed", next)
     }
 
+    function openSettings(pane) {
+      const url = new URL("/settings", location.origin)
+      if (pane) url.searchParams.set("pane", pane)
+      const craftOpen = globalThis.craft?.window?.open
+      if (typeof craftOpen === "function") {
+        craftOpen.call(globalThis.craft.window, {
+          name: "settings",
+          title: "Settings",
+          url: url.toString(),
+          width: 715,
+          height: 640,
+          minWidth: 660,
+          minHeight: 460,
+          titlebarHidden: true,
+          webWindowMaterial: true,
+          chromeControls: false,
+          persistentStorage: true,
+        }).then(() => {
+          if (pane && typeof BroadcastChannel === "function") {
+            try {
+              const ch = new BroadcastChannel(`stx:settings-window:${SETTINGS_STORAGE_KEY}`)
+              ch.postMessage({ pane })
+              ch.close()
+            }
+            catch {}
+          }
+        }).catch(() => {
+          window.open(url.toString(), "vpn-settings", "width=715,height=640,resizable=yes")
+        })
+        return
+      }
+      window.open(url.toString(), "vpn-settings", "width=715,height=640,resizable=yes")
+    }
+
+    async function checkUpdateBadge() {
+      try {
+        const res = await api("/api/self-update/status")
+        updateAvailable.set(res?.state === "available" || res?.state === "installed")
+      }
+      catch {}
+    }
+
     function toggleProfileMenu() { profileMenuOpen.update(v => !v) }
     function closeProfileMenu() { profileMenuOpen.set(false) }
 
@@ -1808,6 +1914,7 @@
       { id: "system", label: "System Default" },
     ])
     const helperMeta = state({ present: false, ready: false })
+    const helperLogPath = state("")
     const versions = state({ app: "0.1.0", cli: null })
 
     const vpnCoordinatorUnreachable = derived(() => vpnConnected() && vpnCoordinator()?.reachable === false)
@@ -1826,6 +1933,14 @@
       const found = vpnRegions().find(r => r.id === selectedRegion())
       if (!found) return selectedRegion() || "us-west"
       return found.city ? `${found.country} · ${found.city}` : found.country
+    })
+
+    const shortRegionLabel = derived(() => {
+      const found = vpnRegions().find(r => r.id === selectedRegion())
+      if (!found) return selectedRegion() || "us-west"
+      const city = found.city ? found.city.split(",")[0].split("·")[0].trim() : found.country
+      const code = found.code || found.id.slice(0, 2).toUpperCase()
+      return `${city}, ${code}`
     })
 
     const vpnTimerText = derived(() => {
@@ -1910,6 +2025,7 @@
         if (res.settings) settingsState.set(res.settings)
         if (Array.isArray(res.dnsChoices)) dnsChoices.set(res.dnsChoices)
         helperMeta.set({ present: Boolean(res.helperPresent), ready: Boolean(res.helperReady) })
+        if (typeof res.logPath === "string") helperLogPath.set(res.logPath)
         if (res.versions) versions.set(res.versions)
       }
       catch {}
@@ -2017,6 +2133,41 @@
       }
     }
 
+    async function copyPairingUrl() {
+      const url = pairingData()?.url
+      if (!url) return
+      try {
+        await navigator.clipboard.writeText(url)
+        showToast("Copied pairing link")
+      }
+      catch {
+        showToast("Pairing link ready")
+      }
+    }
+
+    async function copyDeployCommand() {
+      const cmd = `lt vpn:deploy --region ${selectedRegion() || "us-west"}`
+      try {
+        await navigator.clipboard.writeText(cmd)
+        showToast("Copied deploy command")
+      }
+      catch {
+        showToast(cmd)
+      }
+    }
+
+    async function copyHelperLogPath() {
+      const p = helperLogPath()
+      if (!p) return
+      try {
+        await navigator.clipboard.writeText(p)
+        showToast("Copied helper log path")
+      }
+      catch {
+        showToast(p)
+      }
+    }
+
     useEventListener("mousedown", (event) => {
       if (event.button !== 0) return
       const drag = globalThis.craft?.window?.startDrag
@@ -2050,7 +2201,7 @@
       if (event.key === "1") { event.preventDefault(); selectTab("vpn") }
       else if (event.key === "2") { event.preventDefault(); selectTab("locations") }
       else if (event.key === "3") { event.preventDefault(); selectTab("pairing") }
-      else if (event.key === ",") { event.preventDefault(); selectTab("settings") }
+      else if (event.key === ",") { event.preventDefault(); openSettings() }
       else if (event.key === "[") { event.preventDefault(); goBack() }
       else if (event.key === "]") { event.preventDefault(); goForward() }
     }, { target: window })
@@ -2065,6 +2216,7 @@
       refreshVpnStatus(false)
       refreshSettings()
       refreshLocation()
+      checkUpdateBadge()
       if (initialTab === "pairing") loadPairing()
 
       const pollTimer = setInterval(() => { refreshVpnStatus(false) }, 4500)
@@ -2072,9 +2224,27 @@
         if (vpnConnected()) vpnUptime.update(v => v + 1)
       }, 1000)
 
+      let appearanceChannel = null
+      if (typeof BroadcastChannel === "function") {
+        try {
+          appearanceChannel = new BroadcastChannel(APPEARANCE_KEY)
+          appearanceChannel.onmessage = (ev) => {
+            const next = ev.data?.colorMode
+            if (next) applyAppearance(next === "system" ? "auto" : next)
+          }
+        }
+        catch {}
+      }
+      const onStorage = (ev) => {
+        if (ev.key === APPEARANCE_KEY) applyAppearance(readStoredAppearance())
+      }
+      window.addEventListener("storage", onStorage)
+
       onDestroy(() => {
         clearInterval(pollTimer)
         clearInterval(clockTimer)
+        window.removeEventListener("storage", onStorage)
+        if (appearanceChannel) { try { appearanceChannel.close() } catch {} }
       })
     })
   </script>

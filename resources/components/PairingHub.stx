@@ -11,9 +11,9 @@
 
     <div class="hub-intro">
       <h1 class="hub-name">Mobile Pairing</h1>
-      <p class="hub-headline" :text="currentRegionLabel()"></p>
+      <p class="hub-headline" :text="shortRegionLabel()"></p>
       <p class="hub-lede">
-        Pair your iPhone, iPad, or Android device with this exit region by scanning a one-time pairing QR code. Credentials stay on your devices and never touch third-party servers.
+        Pair your iPhone, iPad, or Android device with this exit region by scanning a local QR code. Credentials stay on your devices and never touch third-party servers.
       </p>
     </div>
   </section>
@@ -22,7 +22,17 @@
     <section class="hub-panel">
       <header class="hub-panel-head">
         <h2 class="hub-panel-title">Pairing QR Code</h2>
-        <button type="button" class="hub-panel-link" @click="loadPairing()">Refresh</button>
+        <div class="hub-panel-actions">
+          <select
+            class="glass-select"
+            aria-label="Pairing region"
+            :value="selectedRegion()"
+            @change="chooseRegion($event.target.value)"
+          >
+            <option :for="region in vpnRegions()" :key="region.id" :value="region.id" :text="region.country + (region.city ? ' · ' + region.city.split(' · ')[0] : '')"></option>
+          </select>
+          <button type="button" class="hub-panel-link" :show="Boolean(pairingData()?.url)" @click="copyPairingUrl()">Copy Link</button>
+        </div>
       </header>
 
       <div class="hub-panel-body">
@@ -30,7 +40,7 @@
           <div class="pairing-qr" :show="Boolean(pairingData()?.svg)" :html="pairingData()?.svg || ''"></div>
           <p class="hub-panel-empty" :show="!pairingData()?.svg" :text="pairingError() || 'Select a deployed exit region to generate its pairing QR code.'"></p>
           <p class="hub-panel-note" :show="Boolean(pairingData()?.svg)">
-            Open the mobile app and scan this QR code to configure <strong :text="currentRegionLabel()"></strong>.
+            Open the mobile app and scan this QR code to configure <strong :text="shortRegionLabel()"></strong>.
           </p>
         </div>
       </div>

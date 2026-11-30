@@ -12,8 +12,10 @@ afterAll(() => {
 })
 
 describe('VPN Stacks app', () => {
-  it('reads VPN status and updates settings via ts-vpn/desktop', async () => {
+  it('reads VPN status, persists settings, and exposes selfUpdater', async () => {
     const { getSettingsPayload, getVpnStatus, updateVpnSettings } = await import('../app/Support/vpn-service')
+    const { selfUpdater } = await import('../app/Support/self-update')
+
     const status = getVpnStatus(false)
     expect(status.success).toBe(true)
     expect(Array.isArray(status.regions)).toBe(true)
@@ -24,11 +26,16 @@ describe('VPN Stacks app', () => {
     expect(settings.allowLan).toBe(true)
     expect(settings.showLocation).toBe(false)
     expect(settings.dns).toBe('cloudflare')
+
+    const update = await selfUpdater.getStatus()
+    expect(update.state).toBe('idle')
+    expect(update.repository).toBe('stacksjs/vpn')
   })
 
-  it('renders STX desktop app and landing page with plain VPN labels', async () => {
+  it('renders both main app and standalone Apple System Settings window with plain VPN labels', async () => {
     const root = path.resolve(import.meta.dir, '..')
     const cfg = await loadStxConfig(root)
+
     const appHtml = await renderTemplate(path.join(root, 'resources/views/app.stx'), {
       injectCSS: true,
       processClientScripts: true,
@@ -37,7 +44,17 @@ describe('VPN Stacks app', () => {
     expect(appHtml).toContain('Exit Locations')
     expect(appHtml).toContain('Mobile Pairing')
     expect(appHtml).toContain('i-f7-shield-lefthalf-fill')
-    expect(appHtml).toContain('mac-switch')
     expect(appHtml).not.toContain('WireGuard VPN')
+
+    const settingsHtml = await renderTemplate(path.join(root, 'resources/views/settings.stx'), {
+      injectCSS: true,
+      processClientScripts: true,
+      options: { ...cfg, componentsDir: path.join(root, 'resources/components') },
+    })
+    expect(settingsHtml).toContain('data-stx-settings')
+    expect(settingsHtml).toContain('Software Update')
+    expect(settingsHtml).toContain('Check Now')
+    expect(settingsHtml).toContain('mac-switch')
+    expect(settingsHtml).not.toContain('WireGuard VPN')
   })
 })

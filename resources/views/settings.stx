@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+  @appearanceBootstrap({
+    storageKey: 'vpn-app-appearance',
+    colorMode: { key: 'colorMode', attribute: 'color-mode', default: 'system' },
+  })
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .vpn-select {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--stx-mac-line, rgba(60, 60, 67, 0.18));
+      background: var(--stx-mac-surface, #fff);
+      color: var(--stx-mac-ink, #1d1d1f);
+      font: inherit;
+      font-size: 12.5px;
+    }
+    .vpn-btn {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--stx-mac-line, rgba(60, 60, 67, 0.18));
+      background: var(--stx-mac-surface, #fff);
+      color: var(--stx-mac-ink, #1d1d1f);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: default;
+      white-space: nowrap;
+    }
+    .vpn-btn:hover { filter: brightness(0.96); }
+    .vpn-btn-danger {
+      color: #d70015;
+      border-color: rgba(215, 0, 21, 0.25);
+    }
+    :root.dark .vpn-btn-danger {
+      color: #ff6961;
+      border-color: rgba(255, 105, 97, 0.35);
+    }
+    .vpn-val {
+      font-size: 12.5px;
+      color: var(--stx-mac-ink-secondary, #636366);
+      font-variant-numeric: tabular-nums;
+    }
+    .vpn-mono { font-family: 'SF Mono', Menlo, ui-monospace, monospace; }
+    .vpn-toast {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      z-index: 90;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(24, 24, 28, 0.9);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <SettingsWindow title="Settings" storageKey="vpn" presentation="window">
+    <template #sidebar>
+      <SettingsSidebarGroup>
+        <SettingsSidebarItem id="general" label="General" icon="i-f7-gear-alt-fill" symbol="gearshape.fill" tone="grey" />
+        <SettingsSidebarItem id="network" label="Network &amp; DNS" icon="i-f7-antenna-radiowaves-left-right" symbol="network" tone="green" />
+        <SettingsSidebarItem id="appearance" label="Appearance" icon="i-f7-circle-lefthalf-fill" symbol="circle.lefthalf.filled" tone="ink" />
+      </SettingsSidebarGroup>
+
+      <SettingsSidebarGroup>
+        <SettingsSidebarItem id="helper" label="System Helper" icon="i-f7-lock-shield-fill" symbol="lock.shield.fill" tone="blue" />
+        <SettingsSidebarItem id="software-update" label="Software Update" icon="i-f7-arrow-down-circle-fill" symbol="arrow.down.circle.fill" tone="green" />
+        <SettingsSidebarItem id="about" label="About" icon="i-f7-info-circle-fill" symbol="info.circle.fill" tone="grey" />
+      </SettingsSidebarGroup>
+    </template>
+
+    <SettingsPane id="general" title="General" active>
+      <SettingsGroup header="Startup" footer="Preferences are stored locally on this Mac and apply immediately.">
+        <SettingsRow label="Default exit region" description="Exit location selected automatically when VPN opens." icon="i-f7-globe" tone="blue" setting="default-region" keywords="location country city">
+          <select class="vpn-select" :value="settingsState().defaultRegion || 'us-west'" @change="setSetting('defaultRegion', $event.target.value)">
+            <option :for="region in vpnRegions()" :key="region.id" :value="region.id" :text="region.country + (region.city ? ' · ' + region.city.split(' · ')[0] : '')"></option>
+          </select>
+        </SettingsRow>
+        <SettingsRow label="Launch at login" description="Start VPN quietly in the menu bar when you sign in." icon="i-f7-power" tone="blue" setting="launch-at-login" keywords="startup boot">
+          <Switch variant="mac" :checked="Boolean(settingsState().launchAtLogin)" @change="setSetting('launchAtLogin', Boolean($event.detail ?? $event))" />
+        </SettingsRow>
+        <SettingsRow label="Auto-connect VPN" description="Reconnect to your default exit region when the app opens." icon="i-f7-shield-lefthalf-fill" tone="green" setting="auto-connect" keywords="reconnect automatic">
+          <Switch variant="mac" :checked="Boolean(settingsState().autoConnect)" @change="setSetting('autoConnect', Boolean($event.detail ?? $event))" />
+        </SettingsRow>
+      </SettingsGroup>
+    </SettingsPane>
+
+    <SettingsPane id="network" title="Network &amp; DNS">
+      <SettingsGroup header="Protection &amp; Privacy" footer="Kill switch is always on while connected using pf rules managed by the local helper.">
+        <SettingsRow label="Allow local network" description="Reach LAN devices (printers, SSH, local servers) while the always-on kill switch is armed." icon="i-f7-wifi" tone="orange" setting="allow-lan" keywords="lan local printer ssh kill switch">
+          <Switch variant="mac" :checked="Boolean(settingsState().allowLan)" @change="setSetting('allowLan', Boolean($event.detail ?? $event))" />
+        </SettingsRow>
+        <SettingsRow label="Show public IP and location" description="Query your visible exit city and IP address on the VPN screen." icon="i-f7-location-fill" tone="indigo" setting="show-location" keywords="ip geo privacy">
+          <Switch variant="mac" :checked="Boolean(settingsState().showLocation)" @change="setSetting('showLocation', Boolean($event.detail ?? $event))" />
+        </SettingsRow>
+        <SettingsRow label="DNS resolver" description="Resolver used while VPN is connected." icon="i-f7-antenna-radiowaves-left-right" tone="purple" setting="dns" keywords="cloudflare quad9 mullvad resolver">
+          <select class="vpn-select" :value="settingsState().dns || 'cloudflare'" @change="setSetting('dns', $event.target.value)">
+            <option :for="choice in dnsChoices()" :key="choice.id" :value="choice.id" :text="choice.label"></option>
+          </select>
+        </SettingsRow>
+      </SettingsGroup>
+    </SettingsPane>
+
+    <SettingsPane id="appearance" title="Appearance">
+      <SettingsGroup header="Theme" footer="Matches macOS automatically or pins light or dark mode across all VPN windows.">
+        <SettingsRow label="Appearance" layout="stacked" setting="appearance" keywords="theme dark light system">
+          <AppearancePicker :value="appearanceMode()" label="Appearance" @change="applyAppearance($event.detail ?? $event)" />
+        </SettingsRow>
+      </SettingsGroup>
+    </SettingsPane>
+
+    <SettingsPane id="helper" title="System Helper">
+      <SettingsGroup header="Privileged Helper" footer="The local helper configures utun routing and pf kill-switch rules without prompting for your password on every toggle.">
+        <SettingsRow label="Helper status" :description="helperMeta().ready ? 'Installed and ready for password-free VPN toggles.' : 'Not installed; macOS will ask for your password on connect.'" icon="i-f7-lock-shield-fill" tone="blue" setting="helper-status" keywords="sudo root pf helper">
+          <button type="button" class="vpn-btn vpn-btn-danger" :show="Boolean(helperMeta().present)" @click="uninstallHelper()">Remove Helper</button>
+          <span class="vpn-val" :show="!helperMeta().present">On demand</span>
+        </SettingsRow>
+        <SettingsRow label="Diagnostics log" :description="helperLogPath() || 'Written when a tunnel connects.'" icon="i-f7-doc-text-fill" tone="grey" setting="helper-log" keywords="logs debug diagnostics">
+          <button type="button" class="vpn-btn" :show="Boolean(helperLogPath())" @click="copyLogPath()">Copy Path</button>
+        </SettingsRow>
+      </SettingsGroup>
+    </SettingsPane>
+
+    <SettingsPane id="software-update" title="Software Update">
+      <SettingsGroup header="VPN Updates" footer="Checks GitHub Releases (stacksjs/vpn). Packaged macOS builds verify SHA-256 and code signature before replacing the app bundle.">
+        <SettingsUpdateRow
+          appName="VPN"
+          :status="updateStatus()"
+          @check="checkUpdate()"
+          @install="installUpdate()"
+          @relaunch="relaunchApp()"
+        />
+        <SettingsRow label="Check for updates automatically" description="Check once a day in the background. Nothing installs without your confirmation." icon="i-f7-clock-fill" tone="green" setting="auto-check-updates" keywords="automatic daily check">
+          <Switch variant="mac" :checked="autoCheckUpdates()" @change="setAutoCheckUpdates(Boolean($event.detail ?? $event))" />
+        </SettingsRow>
+      </SettingsGroup>
+    </SettingsPane>
+
+    <SettingsPane id="about" title="About">
+      <SettingsGroup header="VPN" footer="Self-hosted private VPN built with Stacks, STX, Craft, and ts-vpn.">
+        <SettingsRow label="Application" setting="about-app">
+          <span class="vpn-val">VPN</span>
+        </SettingsRow>
+        <SettingsRow label="Version" setting="about-version">
+          <span class="vpn-val vpn-mono" :text="updateStatus()?.currentVersion || '0.1.0'"></span>
+        </SettingsRow>
+        <SettingsRow label="Engine library" setting="about-engine">
+          <span class="vpn-val vpn-mono">ts-vpn</span>
+        </SettingsRow>
+        <SettingsRow label="CLI &amp; native core" setting="about-cli">
+          <span class="vpn-val vpn-mono" :text="versions().cli || 'Bundled'"></span>
+        </SettingsRow>
+      </SettingsGroup>
+    </SettingsPane>
+  </SettingsWindow>
+
+  <div class="vpn-toast" :show="Boolean(toast())" :text="toast()" aria-live="polite"></div>
+
+  <script client>
+    const APPEARANCE_KEY = 'vpn-app-appearance'
+    const AUTO_UPDATE_KEY = 'vpn-app-auto-update'
+
+    function readStoredAppearance() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(APPEARANCE_KEY) || '{}')
+        if (raw.colorMode === 'light' || raw.colorMode === 'dark') return raw.colorMode
+      }
+      catch {}
+      return 'auto'
+    }
+
+    const appearanceMode = state(readStoredAppearance())
+    const autoCheckUpdates = state((() => { try { return localStorage.getItem(AUTO_UPDATE_KEY) !== 'false' } catch { return true } })())
+    const settingsState = state({ defaultRegion: 'us-west', launchAtLogin: false, autoConnect: false, allowLan: false, showLocation: false, dns: 'cloudflare' })
+    const dnsChoices = state([
+      { id: 'cloudflare', label: 'Cloudflare (1.1.1.1)' },
+      { id: 'quad9', label: 'Quad9 (9.9.9.9)' },
+      { id: 'mullvad', label: 'Mullvad DNS' },
+      { id: 'system', label: 'System Default' },
+    ])
+    const vpnRegions = state([])
+    const helperMeta = state({ present: false, ready: false })
+    const helperLogPath = state('')
+    const versions = state({ app: '0.1.0', cli: null })
+    const updateStatus = state({ currentVersion: '0.1.0', state: 'idle', selfUpdating: false })
+    const toast = state('')
+    let toastTimer = null
+
+    function showToast(msg) {
+      toast.set(msg)
+      if (toastTimer) clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => toast.set(''), 2200)
+    }
+
+    async function api(pathname, payload = {}) {
+      const res = await fetch(pathname, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      return res.json()
+    }
+
+    function applyAppearance(next) {
+      const mode = next === 'light' || next === 'dark' ? next : 'auto'
+      appearanceMode.set(mode)
+      const stored = mode === 'auto' ? 'system' : mode
+      try { localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ colorMode: stored })) } catch {}
+      const prefersDark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
+      const isDark = stored === 'dark' || (stored === 'system' && prefersDark)
+      document.documentElement.classList.toggle('dark', isDark)
+      document.documentElement.setAttribute('color-mode', isDark ? 'dark' : 'light')
+      try { globalThis.craft?.window?.setAppearance?.(stored) } catch {}
+      if (typeof BroadcastChannel === 'function') {
+        try {
+          const ch = new BroadcastChannel('vpn-app-appearance')
+          ch.postMessage({ colorMode: stored })
+          ch.close()
+        }
+        catch {}
+      }
+    }
+
+    function setAutoCheckUpdates(enabled) {
+      autoCheckUpdates.set(enabled)
+      try { localStorage.setItem(AUTO_UPDATE_KEY, enabled ? 'true' : 'false') } catch {}
+      showToast(enabled ? 'Daily update checks enabled' : 'Automatic checks paused')
+    }
+
+    async function refreshSettings() {
+      try {
+        const [setRes, statusRes] = await Promise.all([api('/api/settings'), api('/api/status')])
+        if (setRes?.settings) settingsState.set(setRes.settings)
+        if (Array.isArray(setRes?.dnsChoices)) dnsChoices.set(setRes.dnsChoices)
+        helperMeta.set({ present: Boolean(setRes?.helperPresent), ready: Boolean(setRes?.helperReady) })
+        if (typeof setRes?.logPath === 'string') helperLogPath.set(setRes.logPath)
+        if (setRes?.versions) versions.set(setRes.versions)
+        if (Array.isArray(statusRes?.regions)) vpnRegions.set(statusRes.regions)
+      }
+      catch {}
+    }
+
+    async function setSetting(key, value) {
+      const res = await api('/api/settings/update', { [key]: value })
+      if (res?.settings) settingsState.set(res.settings)
+      showToast(res?.error || 'Setting saved')
+    }
+
+    async function uninstallHelper() {
+      const res = await api('/api/helper/uninstall')
+      helperMeta.set({ present: Boolean(res?.helperPresent), ready: Boolean(res?.helperReady) })
+      showToast(res?.error || 'Privileged helper removed')
+    }
+
+    async function copyLogPath() {
+      const p = helperLogPath()
+      if (!p) return
+      try { await navigator.clipboard.writeText(p); showToast('Copied log path') } catch { showToast(p) }
+    }
+
+    async function refreshUpdateStatus() {
+      try {
+        const res = await api('/api/self-update/status')
+        if (res?.state) updateStatus.set(res)
+      }
+      catch {}
+    }
+
+    async function checkUpdate() {
+      updateStatus.set({ ...updateStatus(), state: 'checking', error: undefined })
+      try {
+        const res = await api('/api/self-update/check')
+        if (res?.state) updateStatus.set(res)
+      }
+      catch {
+        updateStatus.set({ ...updateStatus(), state: 'error', error: 'Could not reach the update service.' })
+      }
+    }
+
+    async function installUpdate() {
+      try {
+        const res = await api('/api/self-update/install')
+        if (res?.state) updateStatus.set(res)
+      }
+      catch {}
+    }
+
+    async function relaunchApp() {
+      await api('/api/self-update/relaunch')
+    }
+
+    onMount(() => {
+      const requestedPane = new URLSearchParams(location.search).get('pane')
+      if (requestedPane) {
+        setTimeout(() => {
+          document.querySelector(`[data-settings-item="${CSS.escape(requestedPane)}"]`)?.click()
+        }, 0)
+      }
+      refreshSettings()
+      refreshUpdateStatus()
+      const timer = setInterval(() => {
+        const st = updateStatus()?.state
+        if (st === 'downloading' || st === 'installing') refreshUpdateStatus()
+      }, 750)
+      onDestroy(() => clearInterval(timer))
+    })
+  </script>
+</body>
+</html>

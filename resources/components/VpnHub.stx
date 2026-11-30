@@ -103,7 +103,7 @@
             :data-selected="selectedRegion() === region.id ? 'true' : null"
             @click="chooseRegion(region.id)"
           >
-            <span class="glass-list-icon" aria-hidden="true"><span class="i-f7-globe"></span></span>
+            <span class="region-badge" :text="region.code || region.id.slice(0, 2).toUpperCase()"></span>
             <div class="glass-list-text">
               <span class="glass-list-name" :text="region.country + (region.city ? ' · ' + region.city : '')"></span>
               <span class="glass-list-sub" :text="region.configured ? region.id + ' · Ready' : region.id + ' · Not deployed yet'"></span>
@@ -118,7 +118,12 @@
     <section class="hub-panel">
       <header class="hub-panel-head">
         <h2 class="hub-panel-title">Connection Details</h2>
-        <span class="hub-panel-aside" :text="vpnConnected() ? 'Encrypted' : 'Standby'"></span>
+        <button
+          type="button"
+          class="hub-panel-link"
+          @click="settingsState().showLocation ? refreshLocation() : setSetting('showLocation', true)"
+          :text="settingsState().showLocation ? 'Refresh IP' : 'Show IP'"
+        ></button>
       </header>
 
       <div class="hub-panel-body">

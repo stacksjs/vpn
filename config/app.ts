@@ -12,7 +12,7 @@ export default {
   name: env.APP_NAME ?? 'Vpn',
   // Shown on the starter page, the coming-soon page, and any page that sets
   // no description of its own.
-  description: '',
+  description: 'Self-hosted private VPN for macOS built with Stacks, STX, Craft, and ts-vpn.',
   env: env.APP_ENV ?? 'local',
   url: env.APP_URL ?? 'stacks.localhost',
   redirectUrls: [],
