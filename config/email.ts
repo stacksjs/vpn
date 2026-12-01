@@ -3,14 +3,14 @@ import { env } from '@stacksjs/env'
 
 export default {
   from: {
-    name: env.MAIL_FROM_NAME || 'Vpn',
-    address: env.MAIL_FROM_ADDRESS || 'hello@example.com',
+    name: env.MAIL_FROM_NAME || 'VPN',
+    address: env.MAIL_FROM_ADDRESS || 'hello@vpn.localtunnel.dev',
   },
 
-  domain: env.MAIL_DOMAIN || env.APP_DOMAIN || 'example.com',
+  domain: env.MAIL_DOMAIN || env.APP_DOMAIN || 'vpn.localtunnel.dev',
   mailboxes: [],
   forwards: {},
-  url: env.APP_URL || 'vpn.localhost',
+  url: env.APP_URL || 'https://vpn.localtunnel.dev',
   charset: 'UTF-8',
 
   server: {

@@ -9,12 +9,12 @@ import { env } from '@stacksjs/env'
  * you have any questions, feel free to reach out via Discord or GitHub Discussions.
  */
 export default {
-  name: env.APP_NAME ?? 'Vpn',
+  name: env.APP_NAME ?? 'VPN',
   // Shown on the starter page, the coming-soon page, and any page that sets
   // no description of its own.
-  description: 'Self-hosted private VPN for macOS built with Stacks, STX, Craft, and ts-vpn.',
+  description: 'Self-hosted private VPN for macOS, iOS, and Android. Built with Stacks, STX, Craft, and ts-vpn.',
   env: env.APP_ENV ?? 'local',
-  url: env.APP_URL ?? 'stacks.localhost',
+  url: env.APP_URL ?? 'https://vpn.localtunnel.dev',
   redirectUrls: [],
   debug: env.DEBUG ?? false,
   key: env.APP_KEY,
