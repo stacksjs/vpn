@@ -48,7 +48,7 @@ final class TunnelControl: NSObject {
 
     static let shared = TunnelControl()
 
-    private let log = Logger(subsystem: "org.localtunnels.buddyvpn", category: "tunnel-control")
+    private let log = Logger(subsystem: "org.stacksjs.vpn", category: "tunnel-control")
 
     /// Craft's prefix plus our key. Both halves of this string are in
     /// `src/tunnel-bridge.ts`; changing one without the other silently stops
@@ -108,7 +108,7 @@ final class TunnelControl: NSObject {
     /// requires an extension to live under its container app, so this is not
     /// a convention either side is free to change alone.
     private var providerBundleId: String {
-        "\(Bundle.main.bundleIdentifier ?? "org.localtunnels.buddyvpn").tunnel"
+        "\(Bundle.main.bundleIdentifier ?? "org.stacksjs.vpn").tunnel"
     }
 
     func begin() {
@@ -313,7 +313,7 @@ final class TunnelControl: NSObject {
                 proto.providerConfiguration?["exitKey"] = exitKey
             }
             manager.protocolConfiguration = proto
-            manager.localizedDescription = "BuddyVPN"
+            manager.localizedDescription = "VPN"
             manager.isEnabled = true
 
             /*
@@ -364,7 +364,7 @@ final class TunnelControl: NSObject {
     private func describe(_ error: Error) -> String {
         let nsError = error as NSError
         if nsError.domain == NEVPNErrorDomain, nsError.code == NEVPNError.configurationReadWriteFailed.rawValue {
-            return "BuddyVPN was not allowed to add a VPN configuration."
+            return "VPN was not allowed to add a VPN configuration."
         }
         return error.localizedDescription
     }
