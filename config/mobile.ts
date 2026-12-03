@@ -29,7 +29,7 @@ const vpnMobile = {
   crashReporting,
   ios: {
     appName: 'VPN',
-    bundleId: envVars.IOS_BUNDLE_ID || 'org.stacksjs.vpn',
+    bundleId: envVars.IOS_BUNDLE_ID || 'com.stacksjs.vpn',
     version: pkg.version,
     buildNumber: envVars.IOS_BUILD_NUMBER || '1',
     deploymentTarget: '16.0',
@@ -97,7 +97,7 @@ const vpnMobile = {
   },
   android: {
     appName: 'VPN',
-    packageName: envVars.ANDROID_PACKAGE_NAME || 'org.stacksjs.vpn',
+    packageName: envVars.ANDROID_PACKAGE_NAME || 'com.stacksjs.vpn',
     version: pkg.version,
     versionCode: 1,
     minSdk: 26,

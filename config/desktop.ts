@@ -11,14 +11,14 @@ import type { DesktopConfig } from '@stacksjs/types'
 export default {
   macos: {
     appName: 'VPN',
-    bundleId: 'org.stacksjs.vpn',
+    bundleId: 'com.stacksjs.vpn',
     agent: true,
     nativeScreens: ['Main'],
     window: { width: 1060, height: 660, minWidth: 740, minHeight: 540 },
   },
   webview: {
     appName: 'VPN',
-    appId: 'org.stacksjs.vpn',
+    appId: 'com.stacksjs.vpn',
     description: 'Self-hosted private VPN for macOS built with Stacks, STX, Craft, and ts-vpn.',
     window: {
       title: 'VPN',
@@ -33,7 +33,7 @@ export default {
       components: ['resources/components'],
     },
     macos: {
-      bundleId: 'org.stacksjs.vpn',
+      bundleId: 'com.stacksjs.vpn',
       minimumSystemVersion: '15.0',
       category: 'public.app-category.utilities',
     },

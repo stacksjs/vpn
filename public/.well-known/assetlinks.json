@@ -5,7 +5,7 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "org.stacksjs.vpn",
+      "package_name": "com.stacksjs.vpn",
       "sha256_cert_fingerprints": [
         "22:89:A7:92:95:C6:BA:81:D9:E0:7C:85:A4:6B:C7:B9:59:BD:2F:ED:54:9F:B0:EE:9B:B9:E8:4B:7C:03:E0:0C"
       ]

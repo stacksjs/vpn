@@ -48,7 +48,7 @@ final class TunnelControl: NSObject {
 
     static let shared = TunnelControl()
 
-    private let log = Logger(subsystem: "org.stacksjs.vpn", category: "tunnel-control")
+    private let log = Logger(subsystem: "com.stacksjs.vpn", category: "tunnel-control")
 
     /// Craft's prefix plus our key. Both halves of this string are in
     /// `src/tunnel-bridge.ts`; changing one without the other silently stops
@@ -108,7 +108,7 @@ final class TunnelControl: NSObject {
     /// requires an extension to live under its container app, so this is not
     /// a convention either side is free to change alone.
     private var providerBundleId: String {
-        "\(Bundle.main.bundleIdentifier ?? "org.stacksjs.vpn").tunnel"
+        "\(Bundle.main.bundleIdentifier ?? "com.stacksjs.vpn").tunnel"
     }
 
     func begin() {
