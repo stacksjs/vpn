@@ -53,7 +53,7 @@ const vpnMobile = {
       size: 96,
       shape: 'rounded',
     },
-    orientations: ['portrait'],
+    orientations: ['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right'],
     urlSchemes: ['vpn', 'buddyvpn'],
     privacy: {
       tracking: false,
